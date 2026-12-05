@@ -237,6 +237,74 @@ test('2026년 계미일 명식은 금 우선·수 보조 이미지를 보여 준
   await expect(page.getByTestId('seasonal-harmony')).toContainText('이미 충분한 힘')
 })
 
+test('사주 이미지의 빛이 실제 SVG 경로를 따라 움직인다', async ({ page }) => {
+  await page.goto('/')
+  await page.getByLabel('태어난 해').fill('1990')
+  await page.getByLabel('태어난 달').selectOption('1')
+  await page.getByLabel('태어난 날').selectOption('1')
+  await page.getByRole('button', { name: '내 대박 배경화면 받기' }).click()
+
+  const motionScenes = page.locator('svg[data-scene-motion]')
+  await expect(motionScenes).toHaveCount(2)
+  await expect(motionScenes.first()).toHaveAttribute('aria-hidden', 'true')
+  await expect(motionScenes.first().locator('path[data-motion-path]')).toHaveCount(2)
+  await expect(motionScenes.first().locator('animateMotion')).toHaveCount(3)
+  const orb = motionScenes.first().locator('.motion-orb-primary')
+  const start = await orb.boundingBox()
+  await page.waitForTimeout(900)
+  const end = await orb.boundingBox()
+  expect(Math.abs(end.x - start.x) + Math.abs(end.y - start.y)).toBeGreaterThan(1)
+})
+
+test('그림 해설 카드는 스크롤 위치에 맞춰 차례로 나타난다', async ({ page }) => {
+  await page.goto('/')
+  await page.getByLabel('태어난 해').fill('1990')
+  await page.getByLabel('태어난 달').selectOption('1')
+  await page.getByLabel('태어난 날').selectOption('1')
+  await page.getByRole('button', { name: '내 대박 배경화면 받기' }).click()
+
+  const cards = page.locator('.visual-story-card')
+  await expect(cards).toHaveCount(5)
+  await expect(cards.first()).toHaveClass(/motion-reveal/)
+  await expect(cards.last()).not.toHaveClass(/is-visible/)
+  await cards.last().scrollIntoViewIfNeeded()
+  await expect(cards.last()).toHaveClass(/is-visible/)
+})
+
+test('다시 계산하면 이전 카드 관찰자를 해제한다', async ({ page }) => {
+  await page.addInitScript(() => {
+    const NativeObserver = window.IntersectionObserver
+    window.__observerDisconnects = 0
+    window.IntersectionObserver = class extends NativeObserver {
+      disconnect() {
+        window.__observerDisconnects += 1
+        return super.disconnect()
+      }
+    }
+  })
+  await page.goto('/')
+  await page.getByLabel('태어난 해').fill('1990')
+  await page.getByRole('button', { name: '내 대박 배경화면 받기' }).click()
+  await expect(page.locator('.visual-story-card')).toHaveCount(5)
+  await page.getByLabel('태어난 해').fill('1991')
+  await page.locator('#birth-form').evaluate(form => form.requestSubmit())
+  await expect(page.locator('.visual-story-card')).toHaveCount(5)
+  expect(await page.evaluate(() => window.__observerDisconnects)).toBeGreaterThan(0)
+})
+
+test('움직임 줄이기를 선택하면 경로의 움직이는 빛을 숨긴다', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  await page.getByLabel('태어난 해').fill('1990')
+  await page.getByLabel('태어난 달').selectOption('1')
+  await page.getByLabel('태어난 날').selectOption('1')
+  await page.getByRole('button', { name: '내 대박 배경화면 받기' }).click()
+
+  await expect(page.locator('.motion-orb')).toHaveCount(6)
+  expect(await page.locator('.motion-orb').evaluateAll(orbs => orbs.every(orb => getComputedStyle(orb).display === 'none'))).toBe(true)
+  await expect(page.locator('.visual-story-card.is-visible')).toHaveCount(5)
+})
+
 test('필수 동의 없이 계산하지 않는다', async ({ page }) => {
   await page.goto('/')
   await page.getByLabel('개인정보 처리 안내에 동의').uncheck()

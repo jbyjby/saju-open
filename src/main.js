@@ -10,6 +10,7 @@ const hourSelect = document.querySelector('#hour')
 const minuteSelect = document.querySelector('#minute')
 const unknownTime = document.querySelector('#unknown-time')
 const leapOption = document.querySelector('#leap-option')
+let scrollRevealObserver = null
 
 function options(select, from, to, selected, pad = false) {
   select.innerHTML = Array.from({ length: to - from + 1 }, (_, index) => {
@@ -179,10 +180,37 @@ function imagePresentation(data) {
   }
 }
 
-function layeredCanvas(profile, variant, fallbackUrl, alt) {
+const MOTION_COLORS = {
+  wood: ['#85d39a', '#d9ff92'],
+  fire: ['#ff9b55', '#ffe29a'],
+  earth: ['#d8b06f', '#fff0b2'],
+  metal: ['#dce8ee', '#ffffff'],
+  water: ['#79c9e8', '#b9f2ff'],
+}
+
+function sceneMotionOverlay(variant, strategy) {
+  const primary = MOTION_COLORS[strategy?.priority?.element] || MOTION_COLORS.fire
+  const support = MOTION_COLORS[strategy?.support?.element] || MOTION_COLORS.water
+  const prefix = `scene-${variant}`
+  return `<svg class="scene-motion scene-motion-${variant}" data-scene-motion="${variant}" viewBox="0 0 768 1376" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <defs>
+      <filter id="${prefix}-glow" x="-300%" y="-300%" width="700%" height="700%"><feGaussianBlur stdDeviation="10" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <radialGradient id="${prefix}-primary"><stop offset="0" stop-color="${primary[1]}"/><stop offset="1" stop-color="${primary[0]}" stop-opacity=".15"/></radialGradient>
+      <radialGradient id="${prefix}-support"><stop offset="0" stop-color="${support[1]}"/><stop offset="1" stop-color="${support[0]}" stop-opacity=".12"/></radialGradient>
+    </defs>
+    <path id="${prefix}-path-primary" data-motion-path="primary" class="motion-path motion-path-primary" d="M84 1088 C150 910 252 812 352 748 S548 606 664 346"/>
+    <path id="${prefix}-path-support" data-motion-path="support" class="motion-path motion-path-support" d="M698 1038 C584 978 518 1052 404 1012 S222 900 108 734"/>
+    <circle class="motion-orb motion-orb-primary" r="13" fill="url(#${prefix}-primary)" filter="url(#${prefix}-glow)"><animateMotion dur="12s" repeatCount="indefinite" rotate="auto"><mpath href="#${prefix}-path-primary"/></animateMotion></circle>
+    <circle class="motion-orb motion-orb-support" r="11" fill="url(#${prefix}-support)" filter="url(#${prefix}-glow)"><animateMotion dur="16s" begin="-5s" repeatCount="indefinite" rotate="auto"><mpath href="#${prefix}-path-support"/></animateMotion></circle>
+    <circle class="motion-orb motion-orb-trail" r="6" fill="${primary[1]}" opacity=".72"><animateMotion dur="12s" begin="-3.4s" repeatCount="indefinite" rotate="auto"><mpath href="#${prefix}-path-primary"/></animateMotion></circle>
+  </svg>`
+}
+
+function layeredCanvas(profile, variant, fallbackUrl, alt, strategy) {
   const count = profile.layers[variant].length
   return `<canvas class="layered-wallpaper" width="768" height="1376" role="img" aria-label="${alt}" data-layered-canvas="${variant}" data-layer-count="${count}" data-layer-ready="false"></canvas>
-    <img class="layered-fallback" src="${fallbackUrl}" alt="${alt}" hidden />`
+    <img class="layered-fallback" src="${fallbackUrl}" alt="${alt}" hidden />
+    ${sceneMotionOverlay(variant, strategy)}`
 }
 
 function luckHeroView(data, overall) {
@@ -192,7 +220,7 @@ function luckHeroView(data, overall) {
     ? `나의 사주를 풀어낸 그림 — ${profile.title}`
     : `계절 균형 이미지 — ${strategy.priority.label}을 중심으로 ${strategy.support.label}을 함께 담은 휴대폰 배경`
   const visual = profile?.layers
-    ? layeredCanvas(profile, 'natal', imageUrl, imageAlt)
+    ? layeredCanvas(profile, 'natal', imageUrl, imageAlt, strategy)
     : `<img src="${imageUrl}" alt="${imageAlt}" />`
   const saveButton = profile?.layers ? '' : '<button class="save-wallpaper" type="button" data-download-wallpaper><span>휴대폰에 이미지 저장</span><b aria-hidden="true">↓</b></button>'
   return `<section class="luck-hero" data-testid="luck-hero" aria-labelledby="luck-hero-title">
@@ -280,7 +308,7 @@ function finalLuckImageView(data) {
 
     </div>
     <figure class="luck-visual final-luck-visual">
-      ${layeredCanvas(profile, 'luck', luckImageUrl, imageAlt)}
+      ${layeredCanvas(profile, 'luck', luckImageUrl, imageAlt, data.balanceStrategy)}
 
     </figure>
   </section>`
@@ -547,7 +575,31 @@ function setupOverallToggle() {
   })
 }
 
+function setupScrollReveals() {
+  const cards = [...result.querySelectorAll('.visual-story-card')]
+  if (!cards.length) return
+  cards.forEach((card, index) => {
+    card.classList.add('motion-reveal')
+    card.style.setProperty('--reveal-delay', `${Math.min(index * 70, 210)}ms`)
+  })
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
+    cards.forEach(card => card.classList.add('is-visible'))
+    return
+  }
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return
+      entry.target.classList.add('is-visible')
+      observer.unobserve(entry.target)
+    })
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.12 })
+  scrollRevealObserver = observer
+  cards.forEach(card => observer.observe(card))
+}
+
 function renderResult(data, timeUnknown) {
+  scrollRevealObserver?.disconnect()
+  scrollRevealObserver = null
   const pillars = Object.entries(data.pillars).map(([key, value]) => pillarCard(value, key)).join('')
   const balance = Object.entries(data.balance).map(([key, count]) => `<div class="balance-item"><div class="balance-label"><span>${elementLabel(key)}</span><b>${count}</b></div><div class="bar"><i class="element-bg-${key}" style="width:${count * 12.5}%"></i></div></div>`).join('')
   const missing = data.interpretation.missing.length
@@ -631,6 +683,7 @@ function renderResult(data, timeUnknown) {
   setupLayeredCanvases(data)
   setupStoryCanvases(data)
   setupOverallToggle()
+  setupScrollReveals()
   result.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })
 }
 
