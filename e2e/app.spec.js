@@ -120,6 +120,38 @@ test('생년월일을 입력하면 사주와 근거가 표시된다', async ({ p
   expect(overflow).toBe(true)
 })
 
+test('데스크톱 첫 결과는 고정 헤더 아래 한 화면 안에 들어온다', async ({ page }) => {
+  test.skip((page.viewportSize()?.width || 0) < 1000, '데스크톱 전용 화면 밀도 검증')
+  await page.setViewportSize({ width: 1366, height: 768 })
+  await page.goto('/')
+  await page.getByLabel('태어난 해').fill('1987')
+  await page.getByLabel('태어난 달').selectOption('1')
+  await page.getByLabel('태어난 날').selectOption('25')
+  await page.getByLabel('태어난 시', { exact: true }).selectOption('18')
+  await page.getByLabel('태어난 분').selectOption('30')
+  await page.getByRole('radio', { name: '남성' }).check()
+  await page.getByRole('button', { name: '내 대박 배경화면 받기' }).click()
+
+  const hero = page.getByTestId('luck-hero')
+  const expectHeroFits = async () => {
+    await hero.evaluate(node => node.scrollIntoView({ block: 'start', behavior: 'instant' }))
+    const metrics = await page.evaluate(() => {
+      const header = document.querySelector('.topbar').getBoundingClientRect()
+      const rect = document.querySelector('[data-testid="luck-hero"]').getBoundingClientRect()
+      return { headerBottom: header.bottom, top: rect.top, bottom: rect.bottom, height: rect.height, viewportHeight: window.innerHeight }
+    })
+    expect(metrics.height).toBeLessThanOrEqual(metrics.viewportHeight - metrics.headerBottom - 16)
+    expect(metrics.top).toBeGreaterThanOrEqual(metrics.headerBottom + 8)
+    expect(metrics.bottom).toBeLessThanOrEqual(metrics.viewportHeight)
+  }
+  await expectHeroFits()
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await expectHeroFits()
+  await expect(hero.locator('.luck-hero-copy')).toHaveAttribute('tabindex', '0')
+  await expect(hero.getByRole('button', { name: '그림 설명 더 보기' })).toBeVisible()
+  expect(Number.parseFloat(await hero.locator('h2').evaluate(node => getComputedStyle(node).fontSize))).toBeLessThanOrEqual(54)
+})
+
 test('예시 명식은 개인 물상 이미지와 쉬운 명리 설명을 보여 준다', async ({ page }) => {
   await page.goto('/')
   await page.getByLabel('태어난 해').fill('1987')

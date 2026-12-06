@@ -700,7 +700,46 @@ function directPillarData(ganZhi, label, dayStem, libraryPillar) {
   }
 }
 
-function buildInterpretation(pillars, balance, gender) {
+const DAY_DESTINY = {
+  甲: '남이 닦아 놓은 길보다 내가 길을 만드는 사람입니다',
+  乙: '정면으로 밀어붙이기보다 흐름을 읽고 우회로를 찾아 움직이는 사람입니다',
+  丙: '숨기기보다 드러내고, 내 기세로 사람과 상황을 움직이는 사람입니다',
+  丁: '크게 떠들지 않아도 한곳을 오래 밝혀 결과를 꾸준히 쌓는 사람입니다',
+  戊: '한번 맡은 일은 쉽게 놓지 않고 끝까지 판을 지키는 사람입니다',
+  己: '흩어진 사람과 일을 정리하고 실속을 꼼꼼히 따지는 사람입니다',
+  庚: '애매한 것을 잘라 내고 결론을 만들어야 직성이 풀리는 사람입니다',
+  辛: '기준이 높고, 내 이름이 붙는 결과의 완성도를 포기하지 않는 사람입니다',
+  壬: '한곳에 묶이기보다 큰 흐름을 읽고 움직여야 사는 사람입니다',
+  癸: '앞에 나서기보다 빈틈을 읽어 결정적인 순간에 움직이는 사람입니다',
+}
+
+const GROUP_PAST = {
+  self: '남의 지시만 따르는 자리에서는 답답함이 쌓이고, 내 방식대로 결정할 때 강점이 드러나는 구조입니다.',
+  output: '말·글·기획·결과물로 실력을 드러내며, 머릿속에 둔 생각을 밖으로 꺼낼 때 기회를 찾기 쉬운 구조입니다.',
+  wealth: '사람·돈·일정을 한꺼번에 책임지는 역할을 맡는 경향이 강합니다. 성과 책임과 함께 내 몫보다 많은 일까지 떠안을 수 있습니다.',
+  authority: '책임과 기준이 엄격한 자리에서 실력이 드러나기 쉬운 구조입니다. 책임 범위와 판단 기준이 분명한 일을 맡을 때 강점이 드러납니다.',
+  resource: '오래 관찰하고 준비한 뒤 정확하게 움직이는 구조입니다. 대충 넘긴 일보다 깊이 파고든 일이 전문성으로 남기 쉽습니다.',
+}
+
+const FINANCIAL_SAFETY = '투자·대출은 실제 소득·부채·감당 가능한 손실을 기준으로 결정해야 합니다.'
+
+const GROUP_FUTURE = {
+  self: '앞으로 부각되는 선택은 내 이름과 결정권이 있는 일을 맡을지입니다',
+  output: '앞으로 부각되는 선택은 감춰 둔 실력을 결과물로 내놓을지입니다',
+  wealth: '앞으로 부각되는 선택은 사람과 자원을 움직이는 역할을 맡을지입니다',
+  authority: '앞으로 부각되는 선택은 판단권과 책임이 큰 자리를 맡을지입니다',
+  resource: '앞으로 부각되는 선택은 쌓은 지식과 경험을 자격·전문성으로 만들지입니다',
+}
+
+const CAREER_TITLES = {
+  self: '조직의 부속품보다 내 이름과 방식이 있는 일에서 강합니다',
+  output: '만들고 말하고 보여 주는 일이 직업 강점입니다',
+  wealth: '돈·사람·일을 굴리는 역할이 직업 강점입니다',
+  authority: '책임과 결정권이 큰 자리에서 실력이 드러납니다',
+  resource: '깊이 파고 정확히 판단하는 전문성이 직업 강점입니다',
+}
+
+function buildInterpretation(pillars, balance, gender, evidence = { branchRelations: [] }) {
   const dayStem = pillars.day.stem
   const dayElement = STEM_ELEMENT[dayStem]
   const sorted = Object.entries(balance).sort((a, b) => b[1] - a[1])
@@ -713,8 +752,10 @@ function buildInterpretation(pillars, balance, gender) {
   const groupBalance = { self: 0, output: 0, wealth: 0, authority: 0, resource: 0 }
   for (const [name, count] of Object.entries(tenGodBalance)) groupBalance[tenGodGroup(name)] += count
   const groupOrder = Object.entries(groupBalance).sort((a, b) => b[1] - a[1])
-  const primaryGroup = TEN_GOD_GROUPS[groupOrder[0][0]]
-  const secondaryGroup = TEN_GOD_GROUPS[groupOrder[1][0]]
+  const primaryGroupKey = groupOrder[0][0]
+  const secondaryGroupKey = groupOrder[1][0]
+  const primaryGroup = TEN_GOD_GROUPS[primaryGroupKey]
+  const secondaryGroup = TEN_GOD_GROUPS[secondaryGroupKey]
   const day = DAY_MASTER[dayStem]
   const dominantCopy = ELEMENT_COPY[dominant]
   const missingLabel = missing.length ? missing.map(key => `${ELEMENTS[key].ko}(${ELEMENTS[key].hanja})`).join('·') : '뚜렷하게 비어 있는 오행 없음'
@@ -727,57 +768,90 @@ function buildInterpretation(pillars, balance, gender) {
   const spouseGroupKey = gender === 'male' ? 'wealth' : 'authority'
   const spouseCount = groupBalance[spouseGroupKey]
   const spouseGroup = TEN_GOD_GROUPS[spouseGroupKey]
+  const hasFriction = evidence.branchRelations.some(item => ['육충', '형', '삼형', '자형', '육해', '육파'].includes(item.type))
+  const hasConnection = evidence.branchRelations.some(item => ['육합', '삼합', '방합'].includes(item.type))
+  const hasBranchSignal = hasFriction || hasConnection
+  const relationHistory = hasFriction
+    ? '가까운 사람과 일할수록 처음에는 맞춰 주다가 한계를 넘으면 단호하게 선을 긋는 경향이 분명합니다.'
+    : hasConnection
+      ? '혼자 밀어붙이기보다 사람과 힘을 합칠 때 더 큰 결과를 만드는 경향이 분명합니다.'
+      : '뚜렷한 합·충 신호가 없어 관계 방식은 이 명식만으로 단정하지 않습니다.'
+  const relationSignalPoint = hasFriction
+    ? '관계에서 강한 패턴: 생활 방식과 책임 기준의 충돌'
+    : hasConnection
+      ? '관계에서 강한 패턴: 역할을 나누고 협력하는 흐름'
+      : '지지 관계 신호: 합·충이 뚜렷하지 않음'
+  const wealthTitle = wealthCount >= 2
+    ? '돈이 되는 기회를 알아보는 감각이 강한 사주입니다'
+    : wealthCount === 1
+      ? '한 번의 큰돈보다 실력으로 꾸준히 쌓는 재물운입니다'
+      : '돈복이 없는 것이 아니라, 돈보다 의미와 사람을 먼저 잡는 사주입니다'
+  const spouseTitle = spouseCount >= 2
+    ? gender === 'female'
+      ? '배우자 인연이 강하게 부각되고, 관계의 책임이 핵심이 됩니다'
+      : '인연이 삶의 방향에 큰 영향을 주고, 생활 기준이 관계의 핵심이 됩니다'
+    : spouseCount === 1
+      ? '인연은 삶의 한 축이지만 내 생활 전체를 좌우하지는 않습니다'
+      : '배우자 별보다 내 기준과 생활이 먼저 부각됩니다'
 
   const readings = {
     overall: {
-      title: `${day[0]}처럼 자기 방향을 만들어 가는 사람입니다`,
-      body: `당신은 ${day[0]}처럼 자기 방식으로 자라고 싶어 하는 사람입니다. ${day[1]}이 기본 성향이고, 특히 ${primaryGroup.strength}을 잘합니다. 다만 잘하는 일을 혼자 오래 끌고 가면 지치기 쉽습니다. 내가 꼭 해야 할 일과 다른 사람에게 맡겨도 되는 일을 나누면 장점이 훨씬 편안하게 살아납니다.`,
-      points: [`내 기본 성향: ${day[1]}`, `내가 잘하는 것: ${primaryGroup.strength}`, `의식해서 챙길 힘: ${missingLabel}`],
+      title: DAY_DESTINY[dayStem],
+      body: `당신의 중심에는 ${day[1]}이 있습니다. ${GROUP_PAST[primaryGroupKey]} ${relationHistory} ${GROUP_FUTURE[primaryGroupKey]}. 이 사주는 남에게 끌려갈 때보다 스스로 기준을 세우고 결과를 책임질 때 강점이 가장 선명하게 드러납니다.`,
+      points: [`타고난 중심: ${day[1]}`, `강하게 나타나는 패턴: ${primaryGroup.strength}`, `함께 살릴 강점: ${secondaryGroup.strength}`],
     },
     personality: {
-      title: '평소에는 단단하지만, 급해지면 혼자 버티기 쉽습니다',
-      body: `평소의 당신은 ${day[1]}이 자연스럽게 드러납니다. ${dominantCopy.strength}도 강점입니다. 문제는 일이 한꺼번에 몰릴 때입니다. 잘해 내고 싶은 마음 때문에 도움을 늦게 청하거나, 이미 지쳤는데도 계속 버틸 수 있습니다. 그럴수록 더 열심히 하기보다 먼저 순서를 정하고 한 가지씩 끝내는 편이 좋습니다.`,
-      points: [`편안할 때의 강점: ${day[1]}`, `지쳤을 때 살필 점: ${dominantCopy.caution}`, '지금 내게 필요한 것은 더 버티기일까, 잠깐 멈추기일까?'],
+      title: hasFriction ? '겉으로는 버티지만, 속에서는 이미 결론을 내리고 선을 긋습니다' : `${primaryGroup.label}, ${dominantCopy.strength}이 성향의 중심입니다`,
+      body: hasFriction
+        ? `당신은 ${day[1]}을 타고났고 ${dominantCopy.strength}이 강합니다. 사람들 앞에서는 웬만한 일을 참고 넘기지만, 같은 문제가 반복되면 미련 없이 태도를 바꿉니다. 남이 정한 답을 그대로 따르기보다 직접 확인해야 움직이고, 납득되지 않는 지시에는 겉으로 따르더라도 속으로 오래 저항하는 구조입니다.`
+        : hasConnection
+          ? `당신은 ${day[1]}을 타고났고 ${dominantCopy.strength}이 강합니다. 혼자 결론을 밀어붙이기보다 역할이 맞는 사람과 힘을 합칠 때 ${primaryGroup.strength}이 더 분명하게 드러납니다.`
+          : `당신은 ${day[1]}을 타고났고 ${dominantCopy.strength}이 강합니다. 뚜렷한 합·충 신호보다 ${primaryGroup.label}이 성향을 설명하는 핵심 근거입니다. 남이 정한 답을 그대로 따르기보다 직접 확인한 뒤 움직이는 편입니다.`,
+      points: [`겉으로 보이는 모습: ${dominantCopy.strength}`, `속마음의 기준: ${day[1]}`, relationSignalPoint],
     },
     career: {
-      title: '직업 이름보다 어떤 일을 맡느냐가 중요합니다',
-      body: `당신은 ${primaryGroup.strength}을 활용하는 일에서 실력이 잘 드러납니다. ${careerRoles.slice(0, 4).join('·')} 분야를 살펴볼 수 있지만, 직업 이름만 보고 고르지는 마세요. 같은 직업도 사람을 많이 상대하는지, 혼자 깊게 파고드는지, 결과 기준이 분명한지에 따라 만족도가 크게 달라집니다. 업무 내용과 조직 분위기를 함께 봐야 오래 다닐 수 있습니다.`,
-      points: [`잘 맞는 역할: ${careerRoles.slice(0, 3).join(' · ')}`, `함께 살펴볼 분야: ${careerRoles.slice(3, 6).join(' · ')}`, '직장을 고를 때는 실제 업무와 평가 기준을 꼭 확인하세요.'],
+      title: CAREER_TITLES[primaryGroupKey],
+      body: `${GROUP_PAST[primaryGroupKey]} 직업에서는 ${primaryGroup.strength}을 맡을 때 존재감이 커집니다. ${careerRoles.slice(0, 4).join('·')}처럼 결과와 책임 범위가 분명한 분야에서 강합니다. 단순 보조 역할에 오래 머물수록 답답함이 커지므로, 직접 결정하거나 판을 바꾸는 역할이 더 맞습니다.`,
+      points: [`돈이 되는 역할: ${careerRoles.slice(0, 3).join(' · ')}`, `두 번째 강점: ${secondaryGroup.strength}`, `직업 운의 결론: ${GROUP_FUTURE[primaryGroupKey]}`],
     },
     wealth: {
-      title: wealthCount ? '돈을 버는 힘과 지키는 기준을 따로 세우세요' : '돈 관리는 눈에 보이는 기준을 만드는 것부터 시작합니다',
-      body: wealthCount ? `당신은 돈과 시간을 실제 결과로 연결하려는 감각이 있는 편입니다. 다만 기회가 보이면 한꺼번에 여러 선택을 잡을 수 있으니, 버는 계획과 지키는 계획을 따로 세우세요. 월 고정비, 생활비, 저축, 배움에 쓰는 돈을 나누어 두면 마음도 훨씬 가벼워집니다. 큰 투자나 대출은 사주가 아니라 실제 소득과 감당 가능한 손실을 기준으로 결정하세요.` : `당신은 돈 자체보다 일의 의미, 사람과의 관계, 내 실력을 먼저 생각하는 편일 수 있습니다. 그래서 돈 관리는 의지보다 자동화가 잘 맞습니다. 수입이 들어오면 저축과 고정비가 먼저 빠져나가게 하고, 큰 결제는 하루 뒤에 다시 확인하세요. 투자나 대출은 실제 소득과 부채를 기준으로 결정해야 합니다.`,
-      points: ['고정비·생활비·저축을 따로 나누어 관리하기', '큰 결제는 바로 결정하지 말고 하루 뒤 다시 보기', '투자와 대출은 실제 숫자로 판단하기'],
+      title: wealthTitle,
+      body: `${wealthCount >= 2 ? '돈이 되는 기회와 사람을 알아보는 감각이 빠릅니다. 한 가지 수입만 바라보기보다 여러 일과 가능성을 함께 굴리는 재물 구조입니다. 문제는 버는 능력만큼 벌이는 일과 지출도 커진다는 점입니다. 이 사주의 재물 핵심은 수입의 크기보다 남길 몫을 먼저 정하는 것입니다.' : wealthCount === 1 ? '재물운은 한 번에 터지는 모양보다 실력과 경력을 돈으로 바꾸는 방식에 맞습니다. 한 분야에서 신뢰를 쌓아 단가와 선택권을 높이는 전략이 잘 맞습니다. 남의 제안에 흔들려 자주 방향을 바꾸기보다 내 이름으로 반복해서 팔 수 있는 능력을 만드는 것이 재물 핵심입니다.' : '돈보다 의미와 사람을 먼저 두는 재물 구조입니다. 돈을 못 버는 사람이 아니라, 내 실력에 값을 매기고 요구하는 순간이 늦습니다. 잘해 주는 것과 공짜로 해 주는 일을 분리하고 실력의 가격을 직접 정하는 것이 재물 핵심입니다.'} ${FINANCIAL_SAFETY}`,
+      points: [`재성의 힘: ${wealthCount}점`, wealthCount >= 2 ? '강하게 나타나는 패턴: 기회와 함께 지출·책임도 커짐' : '강하게 나타나는 패턴: 실력에 비해 값을 늦게 매김', wealthCount ? '재물의 핵심: 버는 힘과 남기는 구조를 함께 갖추기' : '재물의 핵심: 실력의 가격을 직접 정하기'],
     },
     spouse: {
-      title: '좋은 인연은 운보다 생활의 합이 더 중요합니다',
-      body: `당신은 좋아하는 마음만큼 생활이 잘 맞는지도 중요하게 보는 편입니다. 오래 만날 사람이라면 애정 표현 방식, 돈 쓰는 습관, 집안일 분담, 양가 가족과의 거리를 솔직하게 이야기해 보세요. 갈등이 생겼을 때 피하지 않고 대화할 수 있는 사람인지가 특히 중요합니다. 설렘은 관계를 시작하게 하지만, 서로의 생활을 존중하는 태도가 관계를 오래 지켜 줍니다.`,
-      points: ['사랑을 표현하는 방식이 서로 맞는지 보기', '돈과 집안일을 어떻게 나눌지 미리 이야기하기', '갈등이 생겼을 때 대화가 되는 사람인지 살피기'],
+      title: spouseTitle,
+      body: spouseCount >= 2 ? `배우자 별이 강해 연애와 결혼의 선택이 삶의 방향에 큰 영향을 주기 쉽습니다. 관계에서는 감정뿐 아니라 일, 돈, 사는 곳을 함께 판단하는 경향이 강합니다. ${hasFriction ? '생활 방식과 책임 기준의 차이가 관계의 핵심 변수입니다.' : hasConnection ? '서로의 역할을 나누고 협력하는 방식이 관계의 핵심 변수입니다.' : '지지의 합·충만으로 관계 방식을 단정하기 어려우므로 실제 약속과 생활 기준을 확인해야 합니다.'} 강한 끌림보다 약속과 생활 기준이 맞는지가 더 중요합니다.` : spouseCount === 1 ? `배우자 별이 한 축을 이루지만 다른 삶의 선택보다 압도적으로 강하지는 않습니다. 관계를 정할 때 감정과 생활 기준을 함께 판단하는 경향이 있습니다. ${hasFriction ? '생활 방식과 책임 기준의 차이를 초기에 확인해야 합니다.' : hasConnection ? '역할을 나누고 협력하는 방식이 관계를 안정시키기 쉽습니다.' : '지지의 합·충이 뚜렷하지 않아 실제 대화와 약속이 관계 판단의 기준입니다.'}` : `배우자 별이 약하게 드러나 연애·결혼보다 내 생활 기준과 다른 선택이 먼저 부각됩니다. 관계를 서두르기보다 실제 약속과 생활 조건이 맞는지 판단하는 것이 중요합니다.`,
+      points: [`배우자 별의 힘: ${spouseCount}점`, relationSignalPoint, spouseGroup ? `인연에서 중요한 힘: ${spouseGroup.strength}` : '인연에서 중요한 힘: 내 생활과 기준의 안정'],
     },
     family: {
-      title: '가족을 챙기는 일에도 내 몫의 선이 필요합니다',
-      body: `${resourceCount >= selfCount ? '당신은 가족의 기대와 조언을 가볍게 넘기지 못하고, 내 선택을 설명하느라 힘을 많이 쓸 수 있습니다.' : '당신은 가족에게 걱정을 끼치기 싫어서 힘든 일도 혼자 해결하려는 편일 수 있습니다.'} 하지만 가까운 사이라도 모든 책임을 혼자 질 필요는 없습니다. 돈, 돌봄, 연락, 명절과 가족 행사처럼 반복되는 문제는 미리 범위를 정해 두는 것이 좋습니다.`,
-      points: ['부모와 가족의 기대 중 내가 할 수 있는 몫만 구분하기', '형제나 친척과 비교하기보다 서로 다른 조건을 인정하기', '죄책감보다 오래 지킬 수 있는 책임을 선택하기'],
+      title: resourceCount >= selfCount ? '가족의 기대를 내 책임처럼 받아들이는 사람입니다' : '가족에게 기대기보다 내가 해결하는 사람입니다',
+      body: `${resourceCount >= selfCount ? '가족의 말과 기대를 내 책임처럼 받아들이는 사주입니다. 인정받기 위해 설명하고 증명하려는 힘이 강하고, 가족 사이의 기준을 정리하는 역할까지 떠안을 수 있습니다.' : '힘든 일이 생겨도 가족에게 먼저 기대기보다 혼자 해결하려는 사주입니다. 도움을 받아도 빚처럼 느끼기 쉬워 실제 형편보다 더 강한 사람으로 보입니다.'} 이 관계의 핵심 과제는 가족의 문제와 내 인생의 책임을 분리하는 것입니다.`,
+      points: [`가족의 영향: 인성 ${resourceCount}점`, resourceCount >= selfCount ? '강하게 나타나는 패턴: 기대를 먼저 의식함' : '강하게 나타나는 패턴: 혼자 해결하려 함', '관계의 핵심: 가족의 몫과 내 몫을 분리하기'],
     },
     children: {
-      title: '가르쳐 주는 것과 기다려 주는 것의 균형이 필요합니다',
-      body: `${outputCount ? '당신은 설명해 주고 함께 결과를 만드는 데 강점이 있습니다.' : '당신은 말로 재촉하기보다 안정된 환경과 한결같은 태도로 보여 주는 방식이 편합니다.'} 자녀나 학생, 후배를 도울 때는 정답을 바로 알려 주기보다 직접 해 보고 실수할 시간을 남겨 주세요. 잘되길 바라는 마음이 앞서면 상대의 속도까지 대신 정해 버릴 수 있습니다.`,
-      points: ['지시보다 선택지와 이유를 함께 알려 주기', '상대가 직접 해 보고 실수할 시간 남겨 두기', '내 기대보다 상대의 나이와 속도를 먼저 보기'],
+      title: outputCount >= 2 ? '사람을 키우고 결과를 끌어내는 힘이 강합니다' : outputCount === 1 ? '가르치고 설명할 때 숨은 실력이 드러납니다' : '말보다 책임지는 모습으로 사람을 키웁니다',
+      body: `${outputCount ? '자녀·학생·후배에게 내가 아는 것을 설명하고 성장시키는 역할에 강합니다. 상대가 막히는 지점을 빨리 알아보고 결과가 나올 때까지 붙잡아 주는 힘이 있습니다.' : '말로 세세하게 가르치기보다 내가 먼저 책임지는 모습을 보여 주는 사람입니다. 상대도 같은 기준으로 따라오길 바라기 때문에 표현이 부족하면 무심하다는 오해를 받을 수 있습니다.'} 내 기대를 강요하지만 않으면 다른 사람의 성장을 돕는 힘이 내 장점으로 남습니다.`,
+      points: [`표현과 자녀 별의 힘: ${outputCount}점`, outputCount ? '타고난 역할: 설명하고 결과를 만들게 함' : '타고난 역할: 말보다 행동과 책임으로 보여 줌', '운의 결론: 사람을 가르치고 이끄는 강점이 오래 드러남'],
     },
     study: {
-      title: resourceCount ? '이해한 것을 자기 말로 바꿀 때 공부가 오래 남습니다' : '짧게 해 보고 고치는 공부법이 잘 맞습니다',
-      body: `${resourceCount ? '당신은 자료를 충분히 읽고 전체 흐름을 이해하는 힘이 있습니다. 다만 완벽히 이해한 뒤 시작하려다 출발이 늦어질 수 있습니다.' : '당신은 오래 읽는 것보다 직접 문제를 풀고, 다른 사람에게 설명하면서 배우는 방식이 잘 맞습니다.'} 공부할 때는 읽기만 하지 말고 짧게 요약한 뒤 바로 문제에 써 보세요. 시험이나 자격 공부는 목표 점수와 복습 날짜를 미리 정하면 훨씬 안정적입니다.`,
-      points: ['읽은 내용을 짧게 자기 말로 바꾸기', '바로 문제에 써 보고 틀린 이유 확인하기', '일주일마다 계획을 현실에 맞게 고치기'],
+      title: resourceCount >= 2 ? '깊이 파고 자격과 전문성으로 남기는 공부운입니다' : resourceCount === 1 ? '공부는 오래 붙잡기보다 써먹을 때 실력이 됩니다' : '책보다 현장에서 부딪치며 배우는 사람입니다',
+      body: `${resourceCount >= 2 ? '남들이 대충 넘기는 부분을 끝까지 확인하는 힘이 있습니다. 시험과 자격, 연구처럼 기준이 분명한 공부에서 강하고 배운 내용을 오래 붙잡는 타입입니다.' : resourceCount === 1 ? '읽기만 할 때보다 설명하고 적용할 때 이해가 빠릅니다. 짧게 배운 뒤 바로 써먹는 방식과 필요가 분명한 공부가 잘 맞습니다.' : '처음부터 이론을 오래 붙잡으면 답답해집니다. 현장에서 부딪친 문제를 해결하려고 지식을 찾고, 경험 뒤에 이론을 붙이는 방식이 잘 맞습니다.'} 학력 자체보다 배운 것을 실제 결과로 바꾸는 힘이 공부의 핵심입니다.`,
+      points: [`인성의 힘: ${resourceCount}점`, resourceCount >= 2 ? '강한 공부: 시험·자격·연구·전문 과정' : '강한 공부: 실습·프로젝트·현장 적용', '공부의 핵심: 배운 것을 실제 결과로 바꾸기'],
     },
     relationship: {
-      title: '가까운 사이일수록 원하는 것을 말로 알려 주세요',
-      body: `${selfCount >= authorityCount ? '당신은 내 방식과 속도를 존중받을 때 가장 편합니다. 다만 상대에게도 자기 방식이 있다는 점을 잊지 않는 것이 좋습니다.' : '당신은 약속과 역할을 중요하게 여기지만, 분위기를 맞추느라 내 마음을 뒤로 미룰 수 있습니다.'} 상대가 알아서 눈치채기를 기다리지 말고, 원하는 도움과 어려운 점을 구체적으로 말하세요. 친한 관계일수록 솔직한 기준이 필요합니다.`,
-      points: ['감정을 평가하기 전에 실제로 있었던 일부터 말하기', '누가 옳은지보다 다시 맞출 조건을 찾기', '친밀함과 각자의 경계를 함께 지키는 관계인지 살피기'],
+      title: hasBranchSignal
+        ? selfCount >= authorityCount ? '관계에서도 내 기준과 결정권을 중요하게 여깁니다' : '관계에서 기준과 책임을 맡는 힘이 강합니다'
+        : '지지에 뚜렷한 관계 신호가 없어 특정 관계 패턴을 단정하지 않습니다',
+      body: hasBranchSignal
+        ? `${selfCount >= authorityCount ? '자기 힘이 책임 힘보다 강해 관계에서도 내 속도와 기준을 먼저 확인하는 경향이 있습니다.' : '책임 힘이 자기 힘보다 강해 관계에서 약속과 역할을 먼저 확인하는 경향이 있습니다.'} ${relationHistory} 실제 관계는 서로의 경계와 약속을 함께 확인해야 합니다.`
+        : `자기 힘 ${selfCount}점, 책임 힘 ${authorityCount}점이지만 이 비중만으로 실제 관계 행동을 확정할 수 없습니다. 관계에서는 실제 대화와 약속, 서로의 경계를 기준으로 판단해야 합니다.`,
+      points: [`자기 힘 ${selfCount}점 · 책임 힘 ${authorityCount}점`, relationSignalPoint, hasBranchSignal ? '관계 판단 기준: 실제 경계와 약속을 함께 확인하기' : '관계 판단 기준: 실제 대화와 약속으로 확인하기'],
     },
     wellbeing: {
-      title: '몰입하는 시간과 쉬는 시간을 따로 두세요',
-      body: `${resourceCount > outputCount ? '당신은 충분히 알아본 뒤 움직이고 싶어 해서 준비가 길어질 수 있습니다. 생각이 많아질 때는 정보를 더 찾기보다 잠깐 걷거나 아주 작은 일부터 시작해 보세요.' : '당신은 생각을 바로 말과 행동으로 옮기는 편이라 쉬는 시간을 놓치기 쉽습니다. 일정 사이에 아무 결과도 만들지 않는 시간을 일부러 넣어야 오래 갑니다.'} 몸이 계속 불편하다면 사주 해석보다 의료 전문가의 진료를 먼저 받으세요.`,
-      points: ['집중한 뒤에는 다른 활동으로 몸과 머리 전환하기', '쉬는 시간을 할 일처럼 일정에 넣기', '계속되는 증상은 의료 전문가에게 확인하기'],
+      title: resourceCount > outputCount ? '머리로 버티는 힘이 강해서, 몸이 지친 뒤에야 멈춥니다' : '움직일 때는 끝을 보지만, 쉬는 시점을 자주 놓칩니다',
+      body: `${resourceCount > outputCount ? '생각과 준비로 불안을 버티는 사람입니다. 일이 꼬이면 정보를 더 찾고 혼자 정리하려 하지만, 실제 한계는 머리보다 몸에서 먼저 나타납니다.' : '해야 할 일이 보이면 몸 상태보다 결과를 먼저 챙깁니다. 집중할 때는 강하지만 끝난 뒤 한꺼번에 기운이 빠지는 패턴이 반복됩니다.'} 이 사주의 약점은 약해서 무너지는 것이 아니라 오래 버틴 뒤 갑자기 멈춘다는 점입니다. 몸의 증상은 사주로 단정하지 말고 실제 검진과 진료로 확인해야 합니다.`,
+      points: [resourceCount > outputCount ? '소진 패턴: 생각이 길어지고 몸이 늦게 멈춤' : '소진 패턴: 끝을 본 뒤 기운이 한꺼번에 빠짐', `회복에 필요한 힘: ${missingLabel}`, '건강 운의 원칙: 증상은 실제 검진과 진료로 확인함'],
     },
   }
 
@@ -786,7 +860,7 @@ function buildInterpretation(pillars, balance, gender) {
     dominant: { key: dominant, ...dominantCopy },
     missing: missing.map(key => ({ key, ...ELEMENT_COPY[key] })),
     tenGodBalance, groupBalance, careerRoles, readings,
-    note: '이 해석은 일간·표면 오행·십신·십이운성과 명시된 천간·지지 관계 규칙을 조합한 참고입니다. 지장간 전체, 강약, 격국·용신을 종합한 전문 감정은 아니며 미래 사건을 예언하지 않습니다.',
+    note: '일간·오행·십신·천간과 지지의 관계·십이운성으로 핵심 흐름을 판정했습니다. 지장간 전체·강약·격국·용신까지 종합한 전문 감정은 아니며, 제목은 흐름을 단정형으로 요약한 것이지 실제 사건의 확정 예언은 아닙니다.',
   }
 }
 
@@ -933,16 +1007,90 @@ function relationGuidance(signal) {
   return guidance.length ? guidance.join(' ') : '직접 판정된 관계가 없을 때는 십신과 십이운성의 흐름을 중심으로 실제 상황을 점검합니다.'
 }
 
+const CYCLE_TITLES = {
+  self: startYear => `${startYear}년부터 10년, 남 밑에 있기보다 내 판을 키우는 운입니다`,
+  output: startYear => `${startYear}년부터 10년, 숨겨 둔 실력을 밖으로 꺼내 이름을 알리는 운입니다`,
+  wealth: startYear => `${startYear}년부터 10년, 재물과 사업 선택이 중심이 되는 운입니다`,
+  authority: startYear => `${startYear}년부터 10년, 책임과 지위 문제가 중심이 되는 운입니다`,
+  resource: startYear => `${startYear}년부터 10년, 전문성과 자격이 중심이 되는 운입니다`,
+}
+
+const ANNUAL_TITLES = {
+  self: year => `${year}년, 내가 결정하고 앞에 서는 운이 강합니다`,
+  output: year => `${year}년, 말·기획·콘텐츠를 세상에 내놓는 해입니다`,
+  wealth: year => `${year}년, 재물과 계약 조건을 점검하는 해입니다`,
+  authority: year => `${year}년, 책임과 평가 문제가 부각되는 해입니다`,
+  resource: year => `${year}년, 배움·자격·문서가 중심이 되는 해입니다`,
+}
+
+const PERIOD_ACTIONS = {
+  self: '내가 결정권을 쥐고 독립적으로 움직이는 운이 강합니다',
+  output: '올해는 준비만 하던 것을 밖으로 내놓는 선택이 중심이 됩니다',
+  wealth: '재물·계약·수입 구조를 다시 정하는 선택이 중심이 됩니다',
+  authority: '실력 평가와 책임 범위를 다시 정하는 선택이 중심이 됩니다',
+  resource: '공부·자격·문서·전문성을 어떻게 활용할지가 중심이 됩니다',
+}
+
+const CYCLE_ACTIONS = {
+  self: '내가 결정권을 쥐고 독립적으로 움직이는 흐름이 강해집니다',
+  output: '준비해 온 실력과 결과물을 세상에 내놓고 이름을 알리는 흐름이 강해집니다',
+  wealth: '제안·계약·수입 조건을 검토하고 선택하는 흐름이 강해집니다',
+  authority: '실력 평가와 책임 범위, 직함의 조건을 검토하고 선택하는 흐름이 강해집니다',
+  resource: '공부·자격·문서·전문성이 다음 기회를 연결하는 흐름이 강해집니다',
+}
+
+const STAGE_FORECASTS = {
+  장생: '새로운 일과 관계를 시작하고 앞으로 키울 기반을 만드는 흐름입니다.',
+  목욕: '사람과 환경의 변화가 커져 이전 방식을 다시 고치는 흐름입니다.',
+  관대: '사회적 역할이 커지고 이름과 결과가 밖으로 드러나는 흐름입니다.',
+  건록: '남의 도움보다 내 실력과 결정으로 자리를 굳히는 흐름입니다.',
+  제왕: '추진력과 성과 운이 강해지지만 경쟁과 과로도 함께 커지는 흐름입니다.',
+  쇠: '무작정 넓히기보다 남길 일과 정리할 일을 가르는 흐름입니다.',
+  병: '속도를 낮추고 일과 생활의 약한 부분을 다시 고치는 흐름입니다.',
+  사: '오래 끌어 온 일을 마무리하고 다음 방향으로 넘어가는 흐름입니다.',
+  묘: '밖으로 벌이기보다 돈·경험·사람을 내 것으로 쌓는 흐름입니다.',
+  절: '익숙한 관계나 일의 방식을 정리하고 새로운 판으로 전환하는 흐름입니다.',
+  태: '아직 보이지 않던 계획을 구체화하고 새 출발을 준비하는 흐름입니다.',
+  양: '당장 크게 터뜨리기보다 가능성 있는 일과 관계를 오래 키우는 흐름입니다.',
+}
+
+function periodRelationForecast(signal) {
+  const relationTypes = new Set([...signal.stemRelations, ...signal.branchRelations].map(item => item.type))
+  if (['육충', '형', '삼형', '자형', '육해', '육파'].some(type => relationTypes.has(type))) {
+    return '기존 관계·직장·생활 방식 가운데 맞지 않는 부분을 재편하는 압력이 강해집니다.'
+  }
+  if (['천간합', '육합', '삼합', '방합'].some(type => relationTypes.has(type))) {
+    return '사람과 조직을 연결해 협업할지 판단하는 선택이 부각됩니다.'
+  }
+  return '외부 사건보다 내가 내리는 선택이 다음 방향을 결정하는 시기입니다.'
+}
+
 function luckAreas(signal, periodLabel) {
+  const relationTypes = new Set([...signal.stemRelations, ...signal.branchRelations].map(item => item.type))
+  const hasFriction = ['육충', '형', '삼형', '자형', '육해', '육파'].some(type => relationTypes.has(type))
+  const hasConnection = ['천간합', '육합', '삼합', '방합'].some(type => relationTypes.has(type))
+  const careerText = {
+    self: `${periodLabel}에는 내 방식대로 결정하고 책임지는 역할이 부각됩니다. 남의 보조로 남을지, 내 이름을 걸고 독립된 영역을 맡을지가 핵심 선택입니다.`,
+    output: `${periodLabel}에는 내 결과물을 평가받는 장면이 부각되고 말·글·기획·콘텐츠를 밖으로 내놓는 선택이 중심이 됩니다. 감춰 둔 실력보다 공개한 결과가 직업 선택에 더 큰 영향을 줍니다.`,
+    wealth: `${periodLabel}에는 사람·예산·일정을 움직여 성과를 만드는 역할이 부각됩니다. 매출·계약·운영처럼 숫자로 결과를 판단하는 자리가 핵심 선택지입니다.`,
+    authority: `${periodLabel}에는 책임 있는 자리와 평가 문제가 부각됩니다. 책임 범위와 직함, 결정권을 어디까지 맡을지가 핵심 선택입니다.`,
+    resource: `${periodLabel}에는 오래 쌓은 지식과 경험을 자격·문서·전문 직무로 바꾸는 선택이 부각됩니다. 깊이 아는 한 분야가 직업 방향을 정하는 기준입니다.`,
+  }[signal.mainGroupKey]
   const spouseText = signal.spouseActive
-    ? `${periodLabel}에는 연애나 배우자 관계를 현실적으로 생각할 일이 많아질 수 있습니다. 마음만 확인하지 말고 연락 방식, 돈, 집안일, 앞으로의 생활 계획을 함께 이야기해 보세요.`
-    : `${periodLabel}에는 연애보다 일이나 공부, 내 생활을 정리하는 일이 앞에 놓이기 쉽습니다. 가까운 관계가 저절로 유지되기를 기다리지 말고, 함께 보낼 시간을 일정에 먼저 넣어 두세요.`
+    ? `${periodLabel}에는 인연과 배우자 문제가 삶의 앞줄로 들어오는 운입니다. 새 관계나 기존 관계를 공식화할지, 유지할지, 정리할지를 판단하는 문제가 부각됩니다.`
+    : `${periodLabel}에는 배우자 별이 중심 신호가 아닙니다. 관계 사건을 단정하기보다 실제 대화와 생활 조건을 기준으로 판단해야 합니다.`
   return {
-    career: `${periodLabel}에는 ${signal.mainGroup.strength}이 일에서 중요해집니다. 새 역할을 제안받으면 이름이나 직함보다 실제로 맡을 일, 책임 범위, 평가 기준을 먼저 확인하세요.`,
-    wealth: `${periodLabel}에는 ${signal.mainGroupKey === 'wealth' || signal.branchGroupKey === 'wealth' ? '돈과 시간을 성과로 연결하는 일이 많아질 수 있습니다' : '열심히 한 일을 실제 수입으로 연결하는 계획이 필요합니다'}. 수입과 지출, 비상금을 따로 관리하고 큰 계약과 투자는 실제 숫자를 확인한 뒤 결정하세요.`,
+    career: careerText,
+    wealth: signal.mainGroupKey === 'wealth' || signal.branchGroupKey === 'wealth'
+      ? `${periodLabel}에는 계약·거래·부업·성과급처럼 돈과 관련된 선택이 부각됩니다. 예상 수입뿐 아니라 함께 늘어날 일과 지출을 따져 남길 금액을 먼저 정해야 합니다. ${FINANCIAL_SAFETY}`
+      : `${periodLabel}에는 당장의 큰돈보다 경력과 결과물을 만드는 선택이 앞섭니다. 지금 만든 실력과 신뢰를 다음 수입의 단가에 어떻게 반영할지가 핵심입니다. ${FINANCIAL_SAFETY}`,
     spouse: spouseText,
-    relationship: `사람들과 함께할 일이 늘수록 서로 기대하는 역할이 달라질 수 있습니다. 연락 횟수, 돈, 책임 범위를 말로 확인해야 오해를 줄일 수 있습니다.`,
-    wellbeing: `${signal.mainGroup.caution} 일정이 몰릴 때는 수면과 식사 시간을 먼저 지키세요. 몸의 불편이 계속되면 사주 해석보다 의료 전문가의 진료를 우선해야 합니다.`,
+    relationship: hasFriction
+      ? `${periodLabel}에는 참아 온 관계의 문제를 밖으로 드러내고 정리하는 압력이 강합니다. 서로의 책임을 말로 확인하고 관계의 기준을 다시 정하는 일이 핵심입니다.`
+      : hasConnection
+        ? `${periodLabel}에는 사람과 조직을 연결해 협업할지 판단하는 선택이 부각됩니다. 역할과 책임을 어떻게 나눌지가 핵심입니다.`
+        : `${periodLabel}에는 관계에서 뚜렷한 합·충 신호가 없습니다. 사람 문제보다 ${signal.mainGroup.strength}을 어떻게 쓸지가 핵심입니다.`,
+    wellbeing: `${STAGE_FORECASTS[signal.twelveStage]} ${['건록', '제왕', '관대'].includes(signal.twelveStage) ? '기운이 강한 만큼 과로가 한꺼번에 찾아올 수 있습니다.' : '멈추라는 신호를 무시하면 회복이 길어집니다.'} 몸의 증상은 사주가 아니라 실제 검진과 진료로 확인해야 합니다.`,
   }
 }
 
@@ -950,8 +1098,8 @@ function buildCycleReading(pillars, ganZhi, startYear, endYear, gender) {
   const signal = fortuneSignals(pillars, ganZhi, gender, '대운')
   const periodLabel = `${startYear}~${endYear}년 ${ganZhi} 대운`
   return {
-    title: `앞으로 10년, ${signal.mainGroup.strength}이 중요해집니다`,
-    body: `${startYear}년부터 ${endYear}년까지는 ${signal.mainGroup.strength}과 ${signal.branchGroup.strength}을 자주 요구받는 시기입니다. 전체 흐름은 ${signal.twelveStageMeaning}입니다. 일을 무작정 늘리기보다 지금 끝낼 것과 새로 시작할 것을 나누세요. 중요한 선택 앞에서는 다른 사람의 기대에 끌려가기보다 내가 감당할 시간과 돈, 책임의 범위를 먼저 확인하는 편이 좋습니다.`,
+    title: CYCLE_TITLES[signal.mainGroupKey](startYear),
+    body: `${startYear}년부터 ${endYear}년까지 ${CYCLE_ACTIONS[signal.mainGroupKey]}. ${STAGE_FORECASTS[signal.twelveStage]} ${periodRelationForecast(signal)} 이 10년의 핵심은 이전과 같은 역할에 머물지 않고 ${signal.mainGroup.strength}을 내 이름으로 증명하는 것입니다.`,
     signals: [`천간 ${signal.stem} · ${signal.stemGod}`, `지지 ${signal.branch} · ${signal.branchGod}`, `십이운성 · ${signal.twelveStage}`, signal.relation],
     evidence: { twelveStage: signal.twelveStage, twelveStageMeaning: signal.twelveStageMeaning, stemRelations: signal.stemRelations, branchRelations: signal.branchRelations },
     areas: luckAreas(signal, periodLabel),
@@ -962,12 +1110,12 @@ function buildAnnualReading(pillars, cycleGanZhi, year, age, ganZhi, gender) {
   const signal = fortuneSignals(pillars, ganZhi, gender, '세운', [{ label: '대운', ganZhi: cycleGanZhi }])
   const cycleSignal = fortuneSignals(pillars, cycleGanZhi, gender, '대운')
   const cycleLink = signal.mainGroupKey === cycleSignal.mainGroupKey
-    ? `10년의 큰 흐름과 올해의 흐름이 같아서, ${signal.mainGroup.strength}이 더 중요하게 느껴질 수 있습니다.`
-    : `10년 동안 이어지는 ${cycleSignal.mainGroup.strength} 위에 올해의 ${signal.mainGroup.strength}이 더해집니다.`
+    ? `10년의 큰 흐름과 올해 흐름이 겹쳐 ${signal.mainGroup.strength}이 더 선명하게 부각됩니다.`
+    : `10년 동안 이어지는 ${cycleSignal.mainGroup.strength} 위에서 올해는 ${signal.mainGroup.strength} 쪽으로 방향이 움직입니다.`
   const periodLabel = `${year}년 ${ganZhi} 세운`
   return {
-    title: `${year}년, ${signal.mainGroup.strength}에 집중할 때입니다`,
-    summary: `${year}년의 전체 흐름은 ${signal.twelveStageMeaning}입니다. ${cycleLink} 여러 일을 한꺼번에 잡기보다 올해 꼭 남기고 싶은 결과를 먼저 정하세요. 중요한 결정을 내릴 때는 마음이 급한지, 실제 시간과 돈이 충분한지 한 번 더 확인하는 편이 좋습니다.`,
+    title: ANNUAL_TITLES[signal.mainGroupKey](year),
+    summary: `${PERIOD_ACTIONS[signal.mainGroupKey]}. ${STAGE_FORECASTS[signal.twelveStage]} ${cycleLink} ${periodRelationForecast(signal)}`,
     signals: [`나이 ${age}세`, `세운 ${ganZhi}`, `대운 ${cycleGanZhi}`, `십이운성 ${signal.twelveStage}`, `${signal.stemGod}·${signal.branchGod}`],
     evidence: { twelveStage: signal.twelveStage, twelveStageMeaning: signal.twelveStageMeaning, stemRelations: signal.stemRelations, branchRelations: signal.branchRelations },
     areas: luckAreas(signal, periodLabel),
@@ -1042,6 +1190,6 @@ export function calculateSaju(input) {
   return {
     entered, solarDate, corrected, timeZone: getKoreanOffsetLabel(year, month, day, hour, minute),
     lunarText: lunar.toString(), pillars, evidence, balance, seasonalHarmony, balanceStrategy, luckCycles,
-    interpretation: buildInterpretation(pillars, balance, gender),
+    interpretation: buildInterpretation(pillars, balance, gender, evidence),
   }
 }

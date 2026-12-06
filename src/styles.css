@@ -95,8 +95,8 @@ legend { margin-bottom: 9px; color: var(--muted); font-size: 12px; font-weight: 
 .result-meta span { padding: 7px 11px; border-radius: 20px; background: #e4e4de; color: #65665f; font-size: 11px; font-weight: 600; }
 .time-warning { flex-basis: 100%; margin: 0; color: #a23e29; font-size: 12px; }
 
-.luck-hero { min-height: 720px; display: grid; grid-template-columns: minmax(400px, .92fr) minmax(0, 1.08fr); overflow: hidden; border-radius: 34px; background: var(--ink); color: #fff; box-shadow: var(--shadow-strong); }
-.luck-visual { position: relative; min-height: 720px; margin: 0; overflow: hidden; background: #34352f; }
+.luck-hero { height: min(800px, calc(100svh - 104px)); min-height: min(620px, calc(100svh - 104px)); scroll-margin-top: 82px; display: grid; grid-template-columns: minmax(400px, .92fr) minmax(0, 1.08fr); overflow: hidden; border-radius: 34px; background: var(--ink); color: #fff; box-shadow: var(--shadow-strong); }
+.luck-visual { position: relative; min-height: 0; height: 100%; margin: 0; overflow: hidden; background: #34352f; }
 .luck-visual img, .layered-wallpaper { width: 100%; height: 100%; display: block; object-fit: cover; }
 .layered-wallpaper { position: relative; z-index: 0; background: #dfe7e7; }
 .layered-fallback[hidden] { display: none; }
@@ -110,14 +110,15 @@ legend { margin-bottom: 9px; color: var(--muted); font-size: 12px; font-weight: 
 .image-badge { position: absolute; z-index: 1; left: 24px; right: 24px; bottom: 24px; padding: 15px 17px; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-radius: 17px; background: rgba(20, 21, 18, .7); backdrop-filter: blur(14px); }
 .image-badge span { color: #d5d7ce; font-size: 11px; }
 .image-badge b { font-size: 13px; }
-.luck-hero-copy { padding: clamp(38px, 5vw, 72px); align-self: center; }
+.luck-hero-copy { min-height: 0; max-height: 100%; padding: clamp(30px, 4vw, 54px); align-self: center; overflow-y: auto; scrollbar-width: thin; }
 .product-kicker { margin: 0 0 20px; color: var(--lime); font-size: 12px; font-weight: 800; letter-spacing: .07em; }
-.luck-hero-copy > h2 { margin: 0; font-size: clamp(38px, 5vw, 62px); font-weight: 800; line-height: 1.12; letter-spacing: -.055em; text-wrap: balance; }
+.luck-hero-copy > h2 { margin: 0; font-size: clamp(35px, 4.3vw, 52px); font-weight: 800; line-height: 1.08; letter-spacing: -.055em; text-wrap: balance; }
 .visual-tags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 20px; }
 .visual-tags span { padding: 7px 10px; border: 1px solid #464840; border-radius: 999px; color: #d9dbd3; font-size: 11px; font-weight: 700; }
-.hero-overall { margin: 26px 0 0; color: #c7c9c1; font-size: 15px; line-height: 1.85; }
+.hero-overall { margin: 22px 0 0; color: #c7c9c1; font-size: 14px; line-height: 1.72; }
 .hero-overall b { display: block; margin-bottom: 8px; color: #fff; font-size: 12px; }
-.overall-toggle { display: none; }
+.hero-overall.is-collapsed span { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 4; }
+.overall-toggle { min-height: 42px; margin-top: 4px; padding: 0; display: block; border: 0; background: transparent; color: var(--lime); cursor: pointer; font-size: 12px; font-weight: 750; }
 .strategy-chips { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 28px; }
 .strategy-chips span { min-width: 130px; padding: 12px 15px; border: 1px solid #43453e; border-radius: 16px; background: #282a25; font-size: 15px; font-weight: 750; }
 .strategy-chips small { display: block; margin-bottom: 2px; color: #9ea198; font-size: 10px; font-weight: 650; }
@@ -328,13 +329,13 @@ footer p { max-width: 740px; margin: 0; }
   .visual-story-card figure, .visual-story-card canvas { min-height: 230px; }
   .visual-story-copy, .visual-story-card:first-child .visual-story-copy { padding: 22px; }
   .result-head { display: block; padding: 18px 3px; }.result-head h2 { margin-bottom: 10px; }.result-meta { justify-content: flex-start; }
-  .luck-hero { min-height: 0; grid-template-columns: 1fr; border-radius: 27px; }
+  .luck-hero { height: auto; min-height: 0; grid-template-columns: 1fr; border-radius: 27px; }
   .luck-visual { min-height: 0; aspect-ratio: 4 / 5; }
   .luck-hero-copy { padding: 30px 23px 27px; }
   .luck-hero-copy > h2 { font-size: clamp(35px, 10vw, 48px); }
   .hero-overall { font-size: 14px; }
-  .hero-overall.is-collapsed span { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 5; }
-  .overall-toggle { min-height: 44px; margin-top: 6px; padding: 0; display: block; border: 0; background: transparent; color: var(--lime); cursor: pointer; font-size: 12px; font-weight: 750; }
+  .hero-overall.is-collapsed span { -webkit-line-clamp: 5; }
+  .overall-toggle { min-height: 44px; margin-top: 6px; }
   .save-wallpaper { position: sticky; bottom: max(10px, env(safe-area-inset-bottom)); z-index: 4; box-shadow: 0 10px 30px rgba(0,0,0,.28); }
   .visual-story { padding: 27px 20px; border-radius: 25px; }
   .visual-story > header { grid-template-columns: 1fr; }

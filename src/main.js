@@ -227,7 +227,7 @@ function luckHeroView(data, overall) {
     <figure class="luck-visual">
       ${visual}
     </figure>
-    <div class="luck-hero-copy" data-testid="overall-reading">
+    <div class="luck-hero-copy" data-testid="overall-reading" tabindex="0" aria-label="사주 그림 설명과 핵심 판정">
       <p class="product-kicker">${profile?.layers ? `01 · ${profile.natalLabel}` : '총운에서 고른 개운 이미지'}</p>
       <h2 id="luck-hero-title">${profile?.title || overall.title}</h2>
       ${profile?.layers ? `<div class="visual-tags" aria-label="핵심 해시태그">${profile.tags.map(tag => `<span>${tag}</span>`).join('')}</div>` : ''}

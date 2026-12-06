@@ -413,6 +413,107 @@ describe('해석 규칙', () => {
     expect(Object.values(result.interpretation.tenGodBalance).reduce((a, b) => a + b, 0)).toBe(7)
   })
 
+  it('사주를 일반적인 조언이 아니라 타고난 구조와 분야별 강점으로 분명하게 말한다', () => {
+    const result = calculateSaju({
+      calendar: 'solar', year: 1987, month: 1, day: 25,
+      hour: 18, minute: 30, gender: 'male',
+    })
+    const readings = result.interpretation.readings
+    expect(readings.overall.title).toBe('남이 닦아 놓은 길보다 내가 길을 만드는 사람입니다')
+    expect(readings.overall.body).toContain('사람·돈·일정을 한꺼번에 책임지는 역할을 맡는 경향이 강합니다.')
+    expect(readings.career.title).toBe('돈·사람·일을 굴리는 역할이 직업 강점입니다')
+    expect(readings.wealth.title).toBe('돈이 되는 기회를 알아보는 감각이 강한 사주입니다')
+    expect(readings.wealth.body).toContain('투자·대출은 실제 소득·부채·감당 가능한 손실')
+    expect(readings.spouse.title).toBe('인연이 삶의 방향에 큰 영향을 주고, 생활 기준이 관계의 핵심이 됩니다')
+    expect(Object.values(readings).map(reading => reading.title).join(' ')).not.toMatch(/직업 이름보다|좋은 인연은 운보다|균형이 필요|따로 두세요/)
+  })
+
+  it('명식의 주도 십신이 달라지면 직업과 배우자 판정도 분명하게 달라진다', () => {
+    const independent = calculateSaju({
+      calendar: 'solar', year: 1986, month: 5, day: 29,
+      hour: 0, minute: 32, gender: 'male',
+    }).interpretation.readings
+    const authority = calculateSaju({
+      calendar: 'solar', year: 2026, month: 11, day: 5,
+      hour: 18, minute: 55, gender: 'female',
+    }).interpretation.readings
+    expect(independent.career.title).toBe('조직의 부속품보다 내 이름과 방식이 있는 일에서 강합니다')
+    expect(authority.career.title).toBe('책임과 결정권이 큰 자리에서 실력이 드러납니다')
+    expect(authority.spouse.title).toBe('배우자 인연이 강하게 부각되고, 관계의 책임이 핵심이 됩니다')
+    expect(independent.career.body).not.toBe(authority.career.body)
+  })
+
+  it('대운과 세운은 앞으로 강해지는 선택과 흐름을 구체적으로 말한다', () => {
+    const result = calculateSaju({
+      calendar: 'solar', year: 1987, month: 1, day: 25,
+      hour: 18, minute: 30, gender: 'male',
+    })
+    const cycle = result.luckCycles.find(item => item.startYear === 2020)
+    const annual = cycle.annualYears.find(item => item.year === 2026).reading
+    expect(cycle.reading.title).toBe('2020년부터 10년, 남 밑에 있기보다 내 판을 키우는 운입니다')
+    expect(annual.title).toBe('2026년, 말·기획·콘텐츠를 세상에 내놓는 해입니다')
+    expect(annual.summary).toContain('올해는 준비만 하던 것을 밖으로 내놓는 선택이 중심이 됩니다.')
+    expect(annual.areas.career).toContain('내 결과물을 평가받는 장면이 부각되고')
+    expect(annual.areas.wealth).toContain('투자·대출은 실제 소득·부채·감당 가능한 손실')
+    expect(annual.summary).not.toMatch(/확인하는 편이 좋습니다|중요하게 느껴질 수 있습니다/)
+    expect(result.interpretation.note).toContain('확정 예언은 아닙니다')
+  })
+
+  it('대운·세운은 계약·수입·직함의 성사를 약속하지 않고 선택과 쟁점으로 말한다', () => {
+    const result = calculateSaju({
+      calendar: 'solar', year: 1987, month: 1, day: 25,
+      hour: 18, minute: 30, gender: 'male',
+    })
+    const text = JSON.stringify(result)
+    expect(text).not.toMatch(/제안과 사람을 만나고 계약과 수입을 움직이는|더 큰 책임이나 직함과 연결되는|결혼·동거·이별/)
+    expect(text).not.toMatch(/끝내 결과를 만드는|기회가 생기는 구조|가장 강하게 풀립니다|내 이름도 함께 남음/)
+    expect(text).toContain('제안·계약·수입 조건을 검토하고 선택하는 흐름')
+
+    const jiDay = calculateSaju({
+      calendar: 'solar', year: 1987, month: 1, day: 10,
+      hour: 12, minute: 0, gender: 'female',
+    })
+    const authorityChart = calculateSaju({
+      calendar: 'solar', year: 1987, month: 1, day: 21,
+      hour: 12, minute: 0, gender: 'female',
+    })
+    expect(JSON.stringify({ jiDay, authorityChart })).not.toMatch(/결국 실속을 만드는|맡은 일을 해내며 자리를 만듭니다/)
+  })
+
+  it('지지의 합충 신호가 없으면 관계 성향을 임의로 단정하지 않는다', () => {
+    const result = calculateSaju({
+      calendar: 'solar', year: 1980, month: 8, day: 15,
+      hour: 12, minute: 0, gender: 'female',
+    })
+    const readings = result.interpretation.readings
+    const relationshipText = JSON.stringify({
+      overall: readings.overall,
+      personality: readings.personality,
+      spouse: readings.spouse,
+      relationship: readings.relationship,
+    })
+    expect(relationshipText).not.toMatch(/사람이 많아도 마지막 결정은|중요한 결정은 스스로 내리고|간섭이 심한 관계에서는 거리를 둡니다|한 번 내 사람이라고 정하면 오래 책임|천천히 믿고 오래 책임|오래 보고 믿은 사람과 길게 감/)
+    expect(relationshipText).toContain('뚜렷한 합·충 신호가 없어 관계 방식은 이 명식만으로 단정하지 않습니다')
+    expect(relationshipText).toContain('지지 관계 신호: 합·충이 뚜렷하지 않음')
+    expect(readings.relationship.title).toContain('특정 관계 패턴을 단정하지 않습니다')
+  })
+
+  it('대운과 세운에 관계 신호가 없으면 협업 기회를 임의로 예측하지 않는다', () => {
+    const result = calculateSaju({
+      calendar: 'solar', year: 1987, month: 1, day: 25,
+      hour: 18, minute: 30, gender: 'male',
+    })
+    const noRelationCycle = result.luckCycles.find(cycle => (
+      cycle.reading.evidence.stemRelations.length === 0
+      && cycle.reading.evidence.branchRelations.length === 0
+    ))
+    expect(noRelationCycle).toBeTruthy()
+    expect(noRelationCycle.reading.areas.relationship).toContain('관계에서 뚜렷한 합·충 신호가 없습니다')
+    expect(noRelationCycle.reading.areas.relationship).not.toContain('사람을 통해 기회를 찾는 선택')
+    expect(noRelationCycle.reading.areas.spouse).toContain('배우자 별이 중심 신호가 아닙니다')
+    expect(noRelationCycle.reading.areas.spouse).not.toContain('현재 관계를 유지할지')
+  })
+
   it('대운마다 10개 세운과 영역별 상세 풀이를 만든다', () => {
     const result = calculateSaju({
       calendar: 'solar', year: 1986, month: 5, day: 29,
