@@ -227,12 +227,22 @@ function luckHeroView(data, overall) {
     <figure class="luck-visual">
       ${visual}
     </figure>
-    <div class="luck-hero-copy" data-testid="overall-reading" tabindex="0" aria-label="사주 그림 설명과 핵심 판정">
+    <div class="luck-hero-copy" data-testid="overall-reading" tabindex="0" aria-label="역술인 할아버지가 설명하는 사주 그림과 핵심 판정">
       <p class="product-kicker">${profile?.layers ? `01 · ${profile.natalLabel}` : '총운에서 고른 개운 이미지'}</p>
-      <h2 id="luck-hero-title">${profile?.title || overall.title}</h2>
-      ${profile?.layers ? `<div class="visual-tags" aria-label="핵심 해시태그">${profile.tags.map(tag => `<span>${tag}</span>`).join('')}</div>` : ''}
-      <p class="hero-overall is-collapsed"><b>${profile?.readingLabel || '먼저 읽는 총운'}</b><span>${profile?.overall || overall.body}</span></p>
-      <button class="overall-toggle" type="button" aria-expanded="false">그림 설명 더 보기</button>
+      <div class="fortune-master" data-testid="fortune-master">
+        <img src="${import.meta.env.BASE_URL}fortune-master.svg" alt="사주를 설명하는 역술인 할아버지" />
+        <div class="fortune-speech">
+          <small>백운 선생의 첫마디</small>
+          <strong>에헴, 자리에 편히 앉으세요.</strong>
+          <span>사주를 찬찬히 짚어보았습니다.</span>
+        </div>
+      </div>
+      <div class="fortune-reading">
+        <h2 id="luck-hero-title">${profile?.title || overall.title}</h2>
+        ${profile?.layers ? `<div class="visual-tags" aria-label="핵심 해시태그">${profile.tags.map(tag => `<span>${tag}</span>`).join('')}</div>` : ''}
+        <p class="hero-overall is-collapsed"><b><em>자, 이 그림부터 보시지요.</em>${profile?.readingLabel || '먼저 읽는 총운'}</b><span>${profile?.overall || overall.body}</span></p>
+        <button class="overall-toggle" type="button" aria-expanded="false">할아버지 설명 더 듣기</button>
+      </div>
       <div class="strategy-chips" aria-label="보완 전략">
         <span><small>먼저 필요한 힘</small>${ELEMENT_PLAIN_NAMES[strategy.priority.element]}</span>
         <span><small>함께 필요한 힘</small>${ELEMENT_PLAIN_NAMES[strategy.support.element]}</span>
@@ -570,7 +580,7 @@ function setupOverallToggle() {
   button.addEventListener('click', () => {
     const expanded = button.getAttribute('aria-expanded') === 'true'
     button.setAttribute('aria-expanded', String(!expanded))
-    button.textContent = expanded ? '그림 설명 더 보기' : '그림 설명 접기'
+    button.textContent = expanded ? '할아버지 설명 더 듣기' : '할아버지 설명 접기'
     copy.classList.toggle('is-collapsed', expanded)
   })
 }

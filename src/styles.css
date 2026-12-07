@@ -110,17 +110,26 @@ legend { margin-bottom: 9px; color: var(--muted); font-size: 12px; font-weight: 
 .image-badge { position: absolute; z-index: 1; left: 24px; right: 24px; bottom: 24px; padding: 15px 17px; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-radius: 17px; background: rgba(20, 21, 18, .7); backdrop-filter: blur(14px); }
 .image-badge span { color: #d5d7ce; font-size: 11px; }
 .image-badge b { font-size: 13px; }
-.luck-hero-copy { min-height: 0; max-height: 100%; padding: clamp(30px, 4vw, 54px); align-self: center; overflow-y: auto; scrollbar-width: thin; }
-.product-kicker { margin: 0 0 20px; color: var(--lime); font-size: 12px; font-weight: 800; letter-spacing: .07em; }
-.luck-hero-copy > h2 { margin: 0; font-size: clamp(35px, 4.3vw, 52px); font-weight: 800; line-height: 1.08; letter-spacing: -.055em; text-wrap: balance; }
-.visual-tags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 20px; }
+.luck-hero-copy { min-width: 0; min-height: 0; max-height: 100%; padding: clamp(24px, 2.6vw, 38px); align-self: center; overflow-y: auto; scrollbar-width: thin; }
+.product-kicker { margin: 0 0 11px; color: var(--lime); font-size: 11px; font-weight: 800; letter-spacing: .07em; }
+.fortune-master { min-width: 0; display: grid; grid-template-columns: 78px minmax(0, 1fr); gap: 14px; align-items: center; }
+.fortune-master > img { width: 78px; height: 88px; display: block; object-fit: cover; object-position: center 18%; border: 2px solid rgba(255,255,255,.72); border-radius: 24px 24px 18px 18px; background: #ead7b5; box-shadow: 0 11px 28px rgba(0,0,0,.28); }
+.fortune-speech { position: relative; min-width: 0; padding: 13px 16px; border: 1px solid #494b44; border-radius: 6px 18px 18px; background: #2a2c27; overflow-wrap: anywhere; }
+.fortune-speech::before { content: ''; position: absolute; left: -9px; top: 18px; width: 16px; height: 16px; border-left: 1px solid #494b44; border-bottom: 1px solid #494b44; background: #2a2c27; transform: rotate(45deg); }
+.fortune-speech small { display: block; color: var(--lime); font-size: 9px; font-weight: 800; letter-spacing: .08em; }
+.fortune-speech strong { display: block; margin-top: 3px; color: #fff; font-size: 15px; line-height: 1.35; }
+.fortune-speech span { display: block; margin-top: 2px; color: #bfc2b8; font-size: 11px; }
+.fortune-reading { min-width: 0; margin-top: 15px; }
+.fortune-reading > h2 { margin: 0; font-size: clamp(32px, 3.7vw, 48px); font-weight: 800; line-height: 1.06; letter-spacing: -.055em; text-wrap: balance; overflow-wrap: anywhere; }
+.visual-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 13px; }
 .visual-tags span { padding: 7px 10px; border: 1px solid #464840; border-radius: 999px; color: #d9dbd3; font-size: 11px; font-weight: 700; }
-.hero-overall { margin: 22px 0 0; color: #c7c9c1; font-size: 14px; line-height: 1.72; }
+.hero-overall { margin: 14px 0 0; color: #c7c9c1; font-size: 13px; line-height: 1.65; overflow-wrap: anywhere; }
 .hero-overall b { display: block; margin-bottom: 8px; color: #fff; font-size: 12px; }
+.hero-overall b em { display: block; margin-bottom: 2px; color: var(--lime); font-size: 10px; font-style: normal; font-weight: 800; }
 .hero-overall.is-collapsed span { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 4; }
 .overall-toggle { min-height: 42px; margin-top: 4px; padding: 0; display: block; border: 0; background: transparent; color: var(--lime); cursor: pointer; font-size: 12px; font-weight: 750; }
-.strategy-chips { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 28px; }
-.strategy-chips span { min-width: 130px; padding: 12px 15px; border: 1px solid #43453e; border-radius: 16px; background: #282a25; font-size: 15px; font-weight: 750; }
+.strategy-chips { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 12px; }
+.strategy-chips span { min-width: 130px; padding: 10px 14px; border: 1px solid #43453e; border-radius: 16px; background: #282a25; font-size: 14px; font-weight: 750; }
 .strategy-chips small { display: block; margin-bottom: 2px; color: #9ea198; font-size: 10px; font-weight: 650; }
 
 .hero-reason { margin-top: 26px; padding-top: 22px; border-top: 1px solid #3d3f39; }
@@ -332,7 +341,11 @@ footer p { max-width: 740px; margin: 0; }
   .luck-hero { height: auto; min-height: 0; grid-template-columns: 1fr; border-radius: 27px; }
   .luck-visual { min-height: 0; aspect-ratio: 4 / 5; }
   .luck-hero-copy { padding: 30px 23px 27px; }
-  .luck-hero-copy > h2 { font-size: clamp(35px, 10vw, 48px); }
+  .fortune-master { grid-template-columns: 84px minmax(0, 1fr); gap: 13px; }
+  .fortune-master > img { width: 84px; height: 94px; }
+  .fortune-speech { padding: 14px 15px; }
+  .fortune-speech strong { font-size: 14px; }
+  .fortune-reading > h2 { font-size: clamp(35px, 10vw, 48px); }
   .hero-overall { font-size: 14px; }
   .hero-overall.is-collapsed span { -webkit-line-clamp: 5; }
   .overall-toggle { min-height: 44px; margin-top: 6px; }

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 620" role="img" aria-labelledby="title desc">
+  <title id="title">사주를 설명하는 역술인 할아버지</title>
+  <desc id="desc">짙은 남색 한복을 입고 부채를 든 온화한 한국인 역술인 할아버지 초상</desc>
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f6dfad"/>
+      <stop offset="1" stop-color="#d8a85f"/>
+    </linearGradient>
+    <linearGradient id="robe" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#243848"/>
+      <stop offset="1" stop-color="#101b25"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="180%">
+      <feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#0e151a" flood-opacity=".28"/>
+    </filter>
+  </defs>
+  <circle cx="260" cy="276" r="235" fill="#efe6d3"/>
+  <path d="M80 217c51-95 124-142 218-142 72 0 129 25 174 76-29-12-61-18-95-18-129 0-227 61-297 84Z" fill="#d96a3b" opacity=".18"/>
+  <g filter="url(#shadow)">
+    <path d="M117 620c7-128 60-198 143-204 91-7 145 67 152 204Z" fill="url(#robe)"/>
+    <path d="M194 418c15 45 39 71 67 71 28 0 52-26 67-71l-21-24h-91Z" fill="#e9b57f"/>
+    <ellipse cx="260" cy="279" rx="118" ry="139" fill="#eab985"/>
+    <path d="M143 272c-5-85 37-153 112-160 79-8 129 45 130 144-24-38-50-60-79-68-60 35-115 46-163 34Z" fill="#f4f0e7"/>
+    <path d="M158 243c-17 1-30 18-28 42 2 25 18 42 37 38Zm204 0c18 0 31 18 29 42-2 25-18 42-37 38Z" fill="#eab985"/>
+    <path d="M171 203c-6-50 30-104 89-107 62-4 102 43 93 104-20-35-50-54-91-54-39 0-69 19-91 57Z" fill="#f5f2eb"/>
+    <path d="M184 256c16-14 37-17 55-5" fill="none" stroke="#46372d" stroke-width="8" stroke-linecap="round"/>
+    <path d="M282 251c18-12 40-9 55 5" fill="none" stroke="#46372d" stroke-width="8" stroke-linecap="round"/>
+    <path d="M190 269c10 8 25 8 35 0m72 0c10 8 25 8 35 0" fill="none" stroke="#1f2425" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="211" cy="267" r="4" fill="#171b1c"/>
+    <circle cx="311" cy="267" r="4" fill="#171b1c"/>
+    <path d="M261 269c-8 24-10 39-4 46 7 6 18 5 28 0" fill="none" stroke="#b37752" stroke-width="5" stroke-linecap="round"/>
+    <path d="M217 332c25 15 60 15 87 0" fill="none" stroke="#874e40" stroke-width="5" stroke-linecap="round"/>
+    <path d="M192 317c4 111 31 153 69 157 39-6 67-49 70-157-18 18-42 27-70 27-28 0-51-9-69-27Z" fill="#f3f0e8"/>
+    <path d="M216 344c12 27 27 41 45 41 19 0 35-14 48-41-15 7-31 10-48 10-16 0-31-3-45-10Z" fill="#fffdf8"/>
+    <path d="M209 441c17 52 34 78 52 78 18 0 36-26 54-78l28 27-42 152h-84l-39-152Z" fill="#faf7ed" opacity=".94"/>
+    <path d="M117 620c4-83 26-139 67-169l49 169Zm295 0c-5-83-29-139-70-169l-52 169Z" fill="url(#robe)"/>
+  </g>
+  <g transform="translate(322 433) rotate(-13)">
+    <path d="M0 0c66 5 112 37 137 95-56-15-107-10-154 14Z" fill="url(#paper)" stroke="#7d5938" stroke-width="5"/>
+    <path d="M3 9 113 86M-1 27 92 93M-6 48l72 53M-10 70l43 39" stroke="#9d7448" stroke-width="3" opacity=".72"/>
+    <path d="M-17 106c-5 9-3 18 6 26 10 8 21 5 28-8l7-16Z" fill="#d79b68"/>
+  </g>
+  <circle cx="438" cy="114" r="42" fill="#d86137"/>
+  <path d="M419 114h38m-19-19v38" stroke="#f7e8c9" stroke-width="5" stroke-linecap="round" opacity=".85"/>
+</svg>
