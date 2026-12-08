@@ -1,5 +1,6 @@
 import { calculateSaju, ELEMENTS, ELEMENT_PLAIN_NAMES, getLuckImageGuidance, getSajuVisualProfile, withParticle } from './saju.js'
 import { pickHomeGallery } from './home-gallery.js'
+import { masterSpeak } from './persona-copy.js'
 
 const form = document.querySelector('#birth-form')
 const result = document.querySelector('#result')
@@ -65,8 +66,46 @@ const fortuneAreaLabels = {
   career: '직업·일', wealth: '재물·계약', spouse: '배우자·연애', relationship: '관계·변화', wellbeing: '생활 리듬',
 }
 
+const fortuneAreaLeads = {
+  career: '일자리와 맡을 역할은 이렇게 보입니다.',
+  wealth: '돈의 흐름은 말이지요.',
+  spouse: '인연 쪽은 이렇게 보입니다.',
+  relationship: '사람과 환경의 변화도 살펴야 합니다.',
+  wellbeing: '몸과 마음의 속도는 이렇게 조절하세요.',
+}
+
+const masterReadingLeads = {
+  personality: '먼저 성정부터 찬찬히 보지요. 겉으로 보이는 모습과 속마음이 어떻게 다른지 함께 짚어야 제대로 알 수 있습니다.',
+  career: '자, 이번에는 일복과 직업 자리를 보겠습니다. 무슨 일을 할 때 강점이 살아나고, 어떤 자리에서 답답해지는지가 여기서 드러납니다.',
+  wealth: '돈복은 많이 버느냐만 보는 것이 아닙니다. 돈이 들어오는 길, 새는 자리, 끝내 손에 남기는 힘을 함께 보아야 하지요.',
+  spouse: '인연 자리는 만남만 따지면 안 됩니다. 어떤 사람에게 마음이 가는지, 함께 살 때 무엇이 부딪히는지도 보겠습니다.',
+  family: '가족운은 가까운 사이라 더 말하기 어려운 부분이 있지요. 오래 맡아 온 역할과 앞으로 조절할 책임을 나누어 보겠습니다.',
+  children: '자녀운은 아이의 수나 성별을 단정하는 자리가 아닙니다. 아이와 어떤 관계를 맺고, 무엇을 가르치며 함께 크는지를 보는 자리입니다.',
+  study: '배움의 복도 따로 있습니다. 머리가 좋다는 한마디보다 어떤 방식으로 익힐 때 실력이 붙는지를 정확히 보겠습니다.',
+  relationship: '사람복은 사람이 많다고 생기는 것이 아닙니다. 나를 살리는 관계와 기운을 빼는 관계를 가려내는 힘부터 보아야 합니다.',
+  wellbeing: '마지막으로 몸과 마음의 리듬을 보지요. 병을 단정하는 말이 아니라, 무리할 때 먼저 나타나는 신호와 회복 방식을 짚어드리겠습니다.',
+}
+
+function masterReadingView(key, reading) {
+  return `<div class="master-reading" data-master-reading="${key}">
+    <p class="master-reading-lead">${masterReadingLeads[key]}</p>
+    <p class="master-reading-body">${masterSpeak(reading.body)}</p>
+    <div class="master-verdict"><b>내가 딱 짚어드리면</b><ul>${reading.points.map(point => `<li>${masterSpeak(point)}</li>`).join('')}</ul></div>
+  </div>`
+}
+
+function periodMasterNote(kind, body) {
+  const lead = kind === 'cycle'
+    ? '이 10년의 큰 줄기부터 짚어드리지요. 대운은 하루아침에 운명을 바꾸는 예언이 아니라, 오래 밀고 갈 방향과 맡게 될 역할을 보여줍니다.'
+    : '이 해에는 무엇을 보고 움직여야 하는지 말씀드리지요. 세운은 그해에 특히 크게 드러나는 선택과 사건의 자리를 보는 것입니다.'
+  return `<div class="period-master-note">
+    <img src="${import.meta.env.BASE_URL}fortune-master.jpg" alt="" aria-hidden="true" width="68" height="82" />
+    <p><b>백운 선생의 풀이</b><span>${lead} ${masterSpeak(body)}</span></p>
+  </div>`
+}
+
 function fortuneAreaCards(areas) {
-  return Object.entries(areas).map(([key, body]) => `<article><h5>${fortuneAreaLabels[key]}</h5><p>${body}</p></article>`).join('')
+  return Object.entries(areas).map(([key, body]) => `<article><h5>${fortuneAreaLabels[key]}</h5><p class="fortune-area-lead">${fortuneAreaLeads[key]}</p><p>${masterSpeak(body)}</p></article>`).join('')
 }
 
 function fortuneEvidence(evidence) {
@@ -101,7 +140,7 @@ function renderAnnualDetail(explorer, annual) {
   })
   explorer.querySelector('[data-testid="annual-detail"]').innerHTML = `
     <div class="annual-head"><p>${annual.age}세 · ${annual.ganZhi} 세운</p><h4>${annual.reading.title}</h4></div>
-    <p class="annual-summary">${annual.reading.summary}</p>
+    ${periodMasterNote('annual', annual.reading.summary)}
     <details class="advanced-signals"><summary>사주 용어로 자세히 보기</summary><div class="fortune-signals">${annual.reading.signals.map(signal => `<span>${signal}</span>`).join('')}</div></details>
     ${fortuneEvidence(annual.reading.evidence)}
     <div class="fortune-areas annual-areas">${fortuneAreaCards(annual.reading.areas)}</div>`
@@ -118,7 +157,7 @@ function renderCycleDetail(explorer, data, cycleIndex) {
   explorer.querySelector('[data-cycle-panel]').innerHTML = `
     <article class="cycle-detail" data-testid="cycle-detail">
       <header><p>${cycle.startAge}–${cycle.endAge}세 · ${cycle.startYear}–${cycle.endYear}</p><h3>${cycle.ganZhi} 대운 · ${cycle.reading.title}</h3></header>
-      <p class="cycle-body">${cycle.reading.body}</p>
+      ${periodMasterNote('cycle', cycle.reading.body)}
       <details class="advanced-signals"><summary>사주 용어로 자세히 보기</summary><div class="fortune-signals">${cycle.reading.signals.map(signal => `<span>${signal}</span>`).join('')}</div></details>
       ${fortuneEvidence(cycle.reading.evidence)}
       <div class="fortune-areas">${fortuneAreaCards(cycle.reading.areas)}</div>
@@ -230,7 +269,7 @@ function luckHeroView(data, overall) {
     <div class="luck-hero-copy" data-testid="overall-reading" tabindex="0" aria-label="역술인 할아버지가 설명하는 사주 그림과 핵심 판정">
       <p class="product-kicker">${profile?.layers ? `01 · ${profile.natalLabel}` : '총운에서 고른 개운 이미지'}</p>
       <div class="fortune-master" data-testid="fortune-master">
-        <img src="${import.meta.env.BASE_URL}fortune-master.svg" alt="사주를 설명하는 역술인 할아버지" />
+        <img src="${import.meta.env.BASE_URL}fortune-master.jpg" alt="사주를 설명하는 역술인 할아버지" />
         <div class="fortune-speech">
           <small>백운 선생의 첫마디</small>
           <strong>에헴, 자리에 편히 앉으세요.</strong>
@@ -240,7 +279,7 @@ function luckHeroView(data, overall) {
       <div class="fortune-reading">
         <h2 id="luck-hero-title">${profile?.title || overall.title}</h2>
         ${profile?.layers ? `<div class="visual-tags" aria-label="핵심 해시태그">${profile.tags.map(tag => `<span>${tag}</span>`).join('')}</div>` : ''}
-        <p class="hero-overall is-collapsed"><b><em>자, 이 그림부터 보시지요.</em>${profile?.readingLabel || '먼저 읽는 총운'}</b><span>${profile?.overall || overall.body}</span></p>
+        <p class="hero-overall is-collapsed"><b><em>자, 이 그림부터 보시지요.</em>${profile?.readingLabel || '먼저 읽는 총운'}</b><span>${masterSpeak(profile?.overall || overall.body)}</span></p>
         <button class="overall-toggle" type="button" aria-expanded="false">할아버지 설명 더 듣기</button>
       </div>
       <div class="strategy-chips" aria-label="보완 전략">
@@ -626,7 +665,7 @@ function renderResult(data, timeUnknown) {
   const deepReadings = Object.entries(data.interpretation.readings).filter(([key]) => key !== 'overall').map(([key, reading], index) => `
     <article class="deep-reading">
       <div class="deep-reading-label"><span>${String(index + 2).padStart(2, '0')}</span><p>${readingLabels[key][0]}<small>${readingLabels[key][1]}</small></p></div>
-      <div class="deep-reading-copy"><h3>${reading.title}</h3><p>${reading.body}</p><ul>${reading.points.map(point => `<li>${point}</li>`).join('')}</ul></div>
+      <div class="deep-reading-copy"><h3>${reading.title}</h3>${masterReadingView(key, reading)}</div>
     </article>`).join('')
   const corrected = data.corrected
   const solar = data.solarDate
