@@ -174,6 +174,69 @@ test('데스크톱 첫 결과는 고정 헤더 아래 한 화면 안에 들어�
   expect(Number.parseFloat(await hero.locator('h2').evaluate(node => getComputedStyle(node).fontSize))).toBeLessThanOrEqual(54)
 })
 
+test('결과는 세로 스크롤과 이전·다음 슬라이드 이동을 함께 제공한다', async ({ page }) => {
+  test.skip((page.viewportSize()?.width || 0) < 1000, '데스크톱 슬라이드 화면 검증')
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/')
+  await page.getByLabel('태어난 해').fill('1987')
+  await page.getByLabel('태어난 달').selectOption('1')
+  await page.getByLabel('태어난 날').selectOption('25')
+  await page.getByLabel('태어난 시', { exact: true }).selectOption('18')
+  await page.getByLabel('태어난 분').selectOption('30')
+  await page.getByRole('radio', { name: '남성' }).check()
+  await page.getByRole('button', { name: '내 대박 배경화면 받기' }).click()
+
+  const slides = page.locator('[data-result-slide]')
+  await expect(slides).toHaveCount(21)
+  await expect(slides.locator('[data-slide-master]')).toHaveCount(21)
+  await expect(slides.locator('[data-slide-master] img')).toHaveCount(21)
+  await expect(slides.first().locator('[data-slide-master] img')).toHaveAttribute('alt', /귀여운 일러스트/)
+  const slideFits = await slides.evaluateAll(items => items.map(slide => ({
+    title: slide.dataset.slideTitle,
+    clientHeight: slide.clientHeight,
+    scrollHeight: slide.scrollHeight,
+    height: slide.getBoundingClientRect().height,
+  })))
+  expect(slideFits.filter(slide => slide.scrollHeight > slide.clientHeight + 2)).toEqual([])
+  expect(slideFits.every(slide => slide.height <= (page.viewportSize()?.height || 720) - 96)).toBe(true)
+
+  const navigation = page.getByRole('navigation', { name: '사주 결과 슬라이드' })
+  await expect(navigation).toBeVisible()
+  await expect(navigation.getByTestId('slide-counter')).toContainText('1 / 21')
+  await navigation.getByRole('button', { name: '다음 슬라이드' }).click()
+  await expect(navigation.getByTestId('slide-counter')).toContainText('2 / 21')
+  await expect.poll(async () => slides.nth(1).evaluate(node => {
+    const top = node.getBoundingClientRect().top
+    const headerBottom = document.querySelector('.topbar').getBoundingClientRect().bottom
+    return top >= headerBottom + 6 && top <= headerBottom + 20
+  })).toBe(true)
+
+  const activeTitle = await navigation.getByTestId('slide-title').innerText()
+  expect(activeTitle.length).toBeGreaterThan(2)
+  const geometry = await slides.nth(1).evaluate(node => {
+    const header = document.querySelector('.topbar').getBoundingClientRect()
+    const rect = node.getBoundingClientRect()
+    const figure = node.querySelector('figure')?.getBoundingClientRect()
+    return {
+      top: rect.top,
+      bottom: rect.bottom,
+      headerBottom: header.bottom,
+      viewport: innerHeight,
+      figureHeight: figure?.height || 0,
+      overflowX: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    }
+  })
+  expect(geometry.top).toBeGreaterThanOrEqual(geometry.headerBottom + 6)
+  expect(geometry.bottom).toBeLessThanOrEqual(geometry.viewport)
+  expect(geometry.figureHeight).toBeLessThanOrEqual(geometry.viewport - geometry.headerBottom - 40)
+  expect(geometry.overflowX).toBe(0)
+
+  await navigation.getByRole('button', { name: '이전 슬라이드' }).click()
+  await expect(navigation.getByTestId('slide-counter')).toContainText('1 / 21')
+  await page.mouse.wheel(0, 700)
+  await expect(navigation.getByTestId('slide-counter')).toContainText('2 / 21')
+})
+
 test('예시 명식은 개인 물상 이미지와 쉬운 명리 설명을 보여 준다', async ({ page }) => {
   await page.goto('/')
   await page.getByLabel('태어난 해').fill('1987')

@@ -320,6 +320,129 @@ code { padding: 2px 5px; border-radius: 5px; background: var(--surface-soft); }
 footer { max-width: 1184px; margin: auto; padding: 30px 28px 50px; display: flex; justify-content: space-between; gap: 30px; color: var(--muted); font-size: 11px; }
 footer p { max-width: 740px; margin: 0; }
 
+.visually-hidden { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important; clip: rect(0, 0, 0, 0) !important; white-space: nowrap !important; border: 0 !important; }
+.result-slide { position: relative; min-width: 0; scroll-margin-top: 84px; }
+.result-slide.is-active-slide { box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent), transparent 76%), var(--shadow); }
+.result-slide-nav { position: fixed; z-index: 30; left: 50%; bottom: 18px; width: min(430px, calc(100vw - 28px)); min-height: 58px; padding: 7px; display: grid; grid-template-columns: 46px minmax(0, 1fr) 46px; gap: 8px; align-items: center; border: 1px solid rgba(255,255,255,.55); border-radius: 20px; background: rgba(25,26,23,.92); color: #fff; box-shadow: 0 18px 48px rgba(16,17,14,.28); backdrop-filter: blur(18px); transform: translateX(-50%); }
+.result-slide-nav button { width: 46px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 14px; background: #363833; color: #fff; cursor: pointer; font-size: 20px; }
+.result-slide-nav button:hover { background: var(--accent); }
+.result-slide-nav button:disabled { cursor: default; opacity: .32; }
+.slide-nav-status { min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 5px; }
+.slide-nav-status span { min-width: 0; overflow: hidden; color: #f1f1eb; font-size: 12px; font-weight: 750; text-overflow: ellipsis; white-space: nowrap; }
+.slide-nav-status b { flex: 0 0 auto; color: var(--lime); font-size: 11px; }
+
+.slide-master:not(.period-master-note) { min-width: 0; margin: 14px 0; padding: 10px 13px; display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 12px; align-items: center; border: 1px solid #ddd8ca; border-radius: 18px; background: #faf6ea; }
+.slide-master:not(.period-master-note) img { width: 58px; height: 58px; display: block; object-fit: cover; object-position: center 22%; border-radius: 16px; background: #eadcc1; }
+.slide-master:not(.period-master-note) div { min-width: 0; }
+.slide-master:not(.period-master-note) b { display: block; margin-bottom: 3px; color: var(--accent); font-family: "Noto Serif KR", serif; font-size: 11px; }
+.slide-master:not(.period-master-note) p { margin: 0; color: #55574f; font-size: 12px; line-height: 1.55; overflow-wrap: anywhere; }
+
+.pillars-slide, .reading-basis-slide, .luck-period-slide, .annual-section { margin-top: 22px; padding: 26px 30px; overflow: hidden; border: 1px solid var(--line); border-radius: 30px; background: #f8f8f4; }
+.pillars-slide .compact-section-head, .reading-basis-slide .reading-basis { margin: 0; }
+.pillars-slide .pillars { margin-top: 14px; }
+.reading-basis-slide .reading-grid { margin-top: 13px; }
+.reading-basis-slide .natal-evidence { margin-top: 10px; }
+.reading-basis-slide .reading-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.reading-basis-slide .reading-card, .reading-basis-slide .reading-card.dominant { grid-column: auto; padding: 16px 18px; }
+.reading-basis-slide .reading-card h3 { margin-bottom: 6px; font-size: 19px; }
+.reading-basis-slide .reading-card > p:last-child { margin: 5px 0 0; font-size: 11px; line-height: 1.45; }
+.reading-basis-slide .balance-item { margin-bottom: 4px; }
+.reading-basis-slide .natal-evidence summary { min-height: 42px; padding: 10px 2px; }
+.reading-basis-slide .interpretation-note { margin: 7px 0 0; }
+
+.visual-story { margin: 0; padding: 0; border: 0; background: transparent; }
+.visual-story-grid { margin: 0; display: block; }
+.visual-story-card, .visual-story-card:first-child { margin-top: 22px; display: grid; grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr); overflow: hidden; border-radius: 30px; background: #fff; }
+.visual-story-card figure { min-height: 0; width: calc(100% - 24px); height: min(74%, 460px); max-height: 460px; margin: 0 0 0 24px; align-self: center; border-radius: 22px; }
+.visual-story-card canvas { width: 100%; height: 100%; min-height: 0; display: block; object-fit: cover; }
+.visual-story-copy, .visual-story-card:first-child .visual-story-copy { min-width: 0; align-self: center; padding: clamp(24px, 3vw, 38px); }
+.visual-story-copy > span { display: block; margin-top: 13px; }
+.visual-story-grid h3 { margin: 8px 0; }
+.visual-story-grid p { line-height: 1.62; }
+.visual-story-grid .visual-cue { margin-top: 10px; padding-top: 10px; }
+.visual-story-copy .visual-flow { margin-top: 12px; padding: 13px 16px; }
+.visual-story-copy .visual-flow b { margin-top: 4px; font-size: 13px; }
+
+.seasonal-harmony.result-slide { margin-top: 22px; padding: 18px 28px; overflow: hidden; border: 1px solid var(--line); border-radius: 30px; background: #f8f8f4; }
+.seasonal-harmony .strategy-head { gap: 4px 32px; }
+.seasonal-harmony .strategy-head h2 { font-size: clamp(27px, 3vw, 38px); }
+.seasonal-harmony .strategy-head > span { font-size: 12px; line-height: 1.55; }
+.seasonal-harmony .slide-master { margin: 10px 0; }
+.seasonal-harmony .strategy-grid { margin-top: 8px; }
+.seasonal-harmony .strategy-item { min-height: 0; padding: 15px 18px; }
+.seasonal-harmony .strategy-item h3 { margin: 7px 0 4px; font-size: 23px; }
+.seasonal-harmony .strategy-item p { font-size: 11px; line-height: 1.5; }
+.seasonal-harmony .strategy-secondary { margin-top: 8px; }
+.seasonal-harmony .strategy-secondary section { padding: 10px 15px; }
+.seasonal-harmony .strategy-secondary section > p { margin-bottom: 3px; }
+.seasonal-harmony .strategy-secondary li { padding: 5px 0; }
+.seasonal-harmony .practice-panel { margin-top: 5px; padding: 6px 14px; gap: 18px; }
+.seasonal-harmony .practice-panel h3 { font-size: 19px; }
+.seasonal-harmony .practice-panel li { padding: 2px 0; font-size: 10px; }
+.seasonal-harmony .slide-master:not(.period-master-note) { padding-block: 7px; }
+.seasonal-harmony .slide-master:not(.period-master-note) img { width: 48px; height: 48px; }
+.seasonal-harmony .strategy-secondary li { line-height: 1.4; }
+
+.interpretation { margin-top: 22px; }
+.interpretation-head { padding: 22px 4px 18px; }
+.interpretation-head h2 { font-size: clamp(31px, 4vw, 46px); }
+.deep-readings { border: 0; }
+.deep-reading { margin-top: 22px; padding: 28px 34px; grid-template-columns: 150px minmax(0, 1fr); gap: 28px; overflow: hidden; border: 1px solid var(--line); border-radius: 30px; background: #fff; }
+.deep-reading:first-child { border: 1px solid var(--line); }
+.deep-reading-copy { max-width: none; min-width: 0; }
+.deep-reading-copy h3 { margin-bottom: 8px; font-size: clamp(23px, 2.5vw, 30px); }
+.deep-reading .slide-master { margin: 8px 0; }
+.deep-reading .master-reading-body { margin-top: 8px; font-size: 13px; line-height: 1.65; }
+.deep-reading .master-verdict { margin-top: 10px; padding: 11px 15px 7px; }
+.deep-reading .master-verdict ul { margin-top: 5px; }
+.deep-reading .master-verdict li { padding: 5px 0; }
+
+.luck-explorer { margin: 0; padding: 0; border: 0; }
+.luck-explorer-head { gap: 4px 30px; }
+.luck-explorer-head h2 { font-size: clamp(29px, 3.8vw, 44px); }
+.cycle-tabs, .annual-tabs { margin-top: 10px; }
+.cycle-tabs button { flex-basis: 104px; min-height: 62px; padding: 8px 10px; }
+.annual-tabs button { flex-basis: 82px; min-height: 58px; padding: 7px 9px; }
+.cycle-tabs button b { font-size: 17px; }
+.cycle-detail { padding-top: 12px; }
+.cycle-detail > header h3, .annual-head h4 { font-size: clamp(22px, 2.8vw, 31px); }
+.period-master-note { max-width: none; margin: 7px 0; padding: 7px 11px 7px 7px; grid-template-columns: 48px minmax(0, 1fr); gap: 10px; }
+.period-master-note img { width: 48px; height: 48px; border-radius: 13px; }
+.period-master-note span { font-size: 11px; line-height: 1.55; }
+.advanced-signals { margin: 5px 0; }
+.advanced-signals summary, .fortune-evidence > summary { min-height: 34px; padding: 7px 2px; }
+.fortune-evidence { margin-bottom: 8px; padding: 0; display: block; background: transparent; }
+.fortune-evidence:not([open]) > *:not(summary) { display: none; }
+.fortune-areas { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+.fortune-areas article, .fortune-areas article:last-child { grid-column: auto; padding: 8px 10px; }
+.fortune-areas h5 { margin-bottom: 3px; font-size: 12px; }
+.fortune-areas .fortune-area-lead { margin-bottom: 3px; font-size: 10px; }
+.fortune-areas p { font-size: 10px; line-height: 1.45; }
+.annual-section { padding-top: 24px; border-top: 1px solid var(--line); }
+.annual-title h4 { font-size: 23px; }
+.annual-detail { margin-top: 6px; padding: 10px 13px; border-radius: 20px; }
+
+.final-luck-image.result-slide { margin-top: 22px; grid-template-columns: minmax(0, 1.12fr) minmax(320px, .88fr); }
+.final-luck-copy { padding: clamp(25px, 3vw, 40px); }
+.final-luck-copy .slide-master { margin: 10px 0 14px; background: #2a2c27; border-color: #494b44; }
+.final-luck-copy .slide-master b { color: var(--lime); }
+.final-luck-copy .slide-master p { color: #d0d2ca; }
+.final-luck-copy h2 { font-size: clamp(30px, 4vw, 46px); }
+.final-luck-copy > p:not(.product-kicker):not(.image-disclaimer) { margin-top: 12px; font-size: 12px; line-height: 1.6; }
+.final-luck-visual { min-height: 0; height: calc(100% - 36px); margin: 18px 18px 18px 0; border-radius: 24px; }
+
+@media (min-width: 701px) {
+  html.has-result-slides { scroll-snap-type: y proximity; }
+  .result { padding-bottom: 120px; }
+  .result-slide-nav { left: auto; right: 4px; top: 50%; bottom: auto; width: 54px; min-height: 154px; padding: 5px; grid-template-columns: 1fr; grid-template-rows: 42px 1fr 42px; transform: translateY(-50%); }
+  .result-slide-nav button { width: 42px; height: 42px; }
+  .slide-nav-status { min-height: 48px; padding: 3px 0; flex-direction: column; justify-content: center; }
+  .slide-nav-status span { display: none; }
+  .result-slide { height: min(760px, calc(100svh - 104px)); min-height: min(560px, calc(100svh - 104px)); scroll-snap-align: start; scroll-snap-stop: normal; }
+  .pillars-slide, .reading-basis-slide, .luck-period-slide, .annual-section, .seasonal-harmony.result-slide, .deep-reading { display: grid; align-content: center; }
+  .luck-period-slide, .annual-section { align-content: start; padding: 19px 24px; }
+}
+
 @media (max-width: 900px) {
   .intro { grid-template-columns: 1fr; gap: 30px; padding-top: 55px; }
   .intro-copy { max-width: 680px; }
@@ -362,7 +485,7 @@ footer p { max-width: 740px; margin: 0; }
   .hero-overall { font-size: 14px; }
   .hero-overall.is-collapsed span { -webkit-line-clamp: 5; }
   .overall-toggle { min-height: 44px; margin-top: 6px; }
-  .save-wallpaper { position: sticky; bottom: max(10px, env(safe-area-inset-bottom)); z-index: 4; box-shadow: 0 10px 30px rgba(0,0,0,.28); }
+  .save-wallpaper { position: sticky; bottom: max(82px, calc(env(safe-area-inset-bottom) + 72px)); z-index: 4; box-shadow: 0 10px 30px rgba(0,0,0,.28); }
   .visual-story { padding: 27px 20px; border-radius: 25px; }
   .visual-story > header { grid-template-columns: 1fr; }
   .visual-story > header p { grid-column: auto; }
@@ -386,10 +509,28 @@ footer p { max-width: 740px; margin: 0; }
   .period-master-note img { width: 52px; height: 68px; border-radius: 11px; }
   .final-luck-image { margin-top: 68px; grid-template-columns: 1fr; border-radius: 27px; }
   .final-luck-copy { padding: 30px 23px 27px; }
-  .final-luck-visual { min-height: 0; aspect-ratio: 4 / 5; grid-row: 1; }
+  .final-luck-visual { min-height: 0; height: auto; margin: 0; aspect-ratio: 4 / 5; grid-row: 1; border-radius: 0; }
   .calculation-receipt { padding: 20px 16px; }.calculation-receipt dl div { grid-template-columns: 1fr; gap: 2px; }
   .research-grid { grid-template-columns: 1fr; }
   footer { padding: 24px 20px 40px; flex-direction: column; }
+  .result { padding-bottom: 118px; }
+  .result-slide-nav { left: 50%; right: auto; top: auto; bottom: max(10px, env(safe-area-inset-bottom)); width: min(430px, calc(100vw - 28px)); min-height: 54px; grid-template-columns: 43px minmax(0, 1fr) 43px; grid-template-rows: auto; border-radius: 18px; transform: translateX(-50%); }
+  .result-slide-nav button { width: 43px; height: 40px; }
+  .slide-nav-status { min-height: 0; padding: 0 5px; flex-direction: row; justify-content: space-between; }
+  .slide-nav-status span { display: block; }
+  .result-slide { height: auto; min-height: 0; scroll-margin-top: 70px; }
+  .visual-story { margin: 0; padding: 0; border: 0; background: transparent; }
+  .visual-story-card, .visual-story-card:first-child { margin-top: 18px; display: block; border-radius: 25px; }
+  .visual-story-card figure { width: 100%; height: min(42vh, 310px); margin: 0; border-radius: 0; }
+  .visual-story-card canvas { min-height: 0; }
+  .visual-story-copy, .visual-story-card:first-child .visual-story-copy { padding: 20px; }
+  .pillars-slide, .reading-basis-slide, .luck-period-slide, .annual-section, .seasonal-harmony.result-slide, .deep-reading { margin-top: 18px; padding: 22px 18px; border-radius: 25px; }
+  .seasonal-harmony .strategy-grid, .seasonal-harmony .strategy-secondary, .seasonal-harmony .practice-panel { grid-template-columns: 1fr; }
+  .deep-reading { display: block; }
+  .deep-reading-label { margin-bottom: 14px; }
+  .slide-master:not(.period-master-note) { grid-template-columns: 52px minmax(0, 1fr); padding: 9px 11px; }
+  .slide-master:not(.period-master-note) img { width: 52px; height: 52px; border-radius: 14px; }
+  .fortune-master > img { object-position: center 22%; }
 }
 
 @media (max-width: 390px) {

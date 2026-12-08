@@ -12,6 +12,16 @@ const minuteSelect = document.querySelector('#minute')
 const unknownTime = document.querySelector('#unknown-time')
 const leapOption = document.querySelector('#leap-option')
 let scrollRevealObserver = null
+let slideObserver = null
+let slideScrollHandler = null
+let activeSlideIndex = 0
+
+function slideMasterNote(message, label = '백운 선생의 설명') {
+  return `<aside class="slide-master" data-slide-master>
+    <img src="${import.meta.env.BASE_URL}fortune-master.jpg" alt="사주를 설명하는 백운 선생의 귀여운 일러스트" width="72" height="72" />
+    <div><b>${label}</b><p>${message}</p></div>
+  </aside>`
+}
 
 function options(select, from, to, selected, pad = false) {
   select.innerHTML = Array.from({ length: to - from + 1 }, (_, index) => {
@@ -88,7 +98,7 @@ const masterReadingLeads = {
 
 function masterReadingView(key, reading) {
   return `<div class="master-reading" data-master-reading="${key}">
-    <p class="master-reading-lead">${masterReadingLeads[key]}</p>
+    ${slideMasterNote(masterReadingLeads[key], '이번 장면은 이렇게 보세요')}
     <p class="master-reading-body">${masterSpeak(reading.body)}</p>
     <div class="master-verdict"><b>내가 딱 짚어드리면</b><ul>${reading.points.map(point => `<li>${masterSpeak(point)}</li>`).join('')}</ul></div>
   </div>`
@@ -98,8 +108,8 @@ function periodMasterNote(kind, body) {
   const lead = kind === 'cycle'
     ? '이 10년의 큰 줄기부터 짚어드리지요. 대운은 하루아침에 운명을 바꾸는 예언이 아니라, 오래 밀고 갈 방향과 맡게 될 역할을 보여줍니다.'
     : '이 해에는 무엇을 보고 움직여야 하는지 말씀드리지요. 세운은 그해에 특히 크게 드러나는 선택과 사건의 자리를 보는 것입니다.'
-  return `<div class="period-master-note">
-    <img src="${import.meta.env.BASE_URL}fortune-master.jpg" alt="" aria-hidden="true" width="68" height="82" />
+  return `<div class="period-master-note slide-master" data-slide-master>
+    <img src="${import.meta.env.BASE_URL}fortune-master.jpg" alt="대운과 세운을 설명하는 백운 선생의 귀여운 일러스트" width="68" height="68" />
     <p><b>백운 선생의 풀이</b><span>${lead} ${masterSpeak(body)}</span></p>
   </div>`
 }
@@ -161,12 +171,8 @@ function renderCycleDetail(explorer, data, cycleIndex) {
       <details class="advanced-signals"><summary>사주 용어로 자세히 보기</summary><div class="fortune-signals">${cycle.reading.signals.map(signal => `<span>${signal}</span>`).join('')}</div></details>
       ${fortuneEvidence(cycle.reading.evidence)}
       <div class="fortune-areas">${fortuneAreaCards(cycle.reading.areas)}</div>
-      <div class="annual-section">
-        <div class="annual-title"><p>해마다 달라지는 흐름</p><h4>세운을 선택하세요</h4></div>
-        <div class="annual-tabs" role="tablist" aria-label="세운 선택">${cycle.annualYears.map(annual => `<button type="button" role="tab" data-annual="${annual.year}" aria-label="${annual.year}년 ${annual.ganZhi} 세운"><b>${annual.year}</b><span>${annual.ganZhi}</span><small>${annual.age}세</small></button>`).join('')}</div>
-        <div class="annual-detail" data-testid="annual-detail"></div>
-      </div>
     </article>`
+  explorer.querySelector('[data-annual-tabs]').innerHTML = cycle.annualYears.map(annual => `<button type="button" role="tab" data-annual="${annual.year}" aria-label="${annual.year}년 ${annual.ganZhi} 세운"><b>${annual.year}</b><span>${annual.ganZhi}</span><small>${annual.age}세</small></button>`).join('')
   const currentYear = new Date().getFullYear()
   const initialAnnual = cycle.annualYears.find(annual => annual.year === currentYear) || cycle.annualYears[0]
   renderAnnualDetail(explorer, initialAnnual)
@@ -262,14 +268,14 @@ function luckHeroView(data, overall) {
     ? layeredCanvas(profile, 'natal', imageUrl, imageAlt, strategy)
     : `<img src="${imageUrl}" alt="${imageAlt}" />`
   const saveButton = profile?.layers ? '' : '<button class="save-wallpaper" type="button" data-download-wallpaper><span>휴대폰에 이미지 저장</span><b aria-hidden="true">↓</b></button>'
-  return `<section class="luck-hero" data-testid="luck-hero" aria-labelledby="luck-hero-title">
+  return `<section class="luck-hero result-slide" data-result-slide data-slide-title="총운과 사주 그림" data-testid="luck-hero" aria-labelledby="luck-hero-title">
     <figure class="luck-visual">
       ${visual}
     </figure>
     <div class="luck-hero-copy" data-testid="overall-reading" tabindex="0" aria-label="역술인 할아버지가 설명하는 사주 그림과 핵심 판정">
       <p class="product-kicker">${profile?.layers ? `01 · ${profile.natalLabel}` : '총운에서 고른 개운 이미지'}</p>
-      <div class="fortune-master" data-testid="fortune-master">
-        <img src="${import.meta.env.BASE_URL}fortune-master.jpg" alt="사주를 설명하는 역술인 할아버지" />
+      <div class="fortune-master" data-slide-master data-testid="fortune-master">
+        <img src="${import.meta.env.BASE_URL}fortune-master.jpg" alt="사주를 설명하는 역술인 할아버지의 귀여운 일러스트" />
         <div class="fortune-speech">
           <small>백운 선생의 첫마디</small>
           <strong>에헴, 자리에 편히 앉으세요.</strong>
@@ -296,26 +302,22 @@ function visualStoryView(data) {
   if (!profile) return ''
   const symbols = [profile.protagonist, profile.environment, profile.existingStrength, profile.neededFunction, profile.support]
   return `<section class="visual-story" data-testid="visual-story" aria-labelledby="visual-story-title">
-    <header>
-      <p>그림 속 다섯 장면을 살펴보세요</p>
-      <h2 id="visual-story-title">그림으로 읽는 나의 사주</h2>
-      <span>큰 그림을 나누어 보면 내가 가진 힘과 지금 필요한 힘이 더 분명하게 보입니다.</span>
-    </header>
+    <header class="visually-hidden"><h2 id="visual-story-title">그림으로 읽는 나의 사주</h2></header>
     <div class="visual-story-grid">
-      ${symbols.map((symbol, index) => `<article class="visual-story-card visual-story-${symbol.focus}">
+      ${symbols.map((symbol, index) => `<article class="visual-story-card visual-story-${symbol.focus} result-slide" data-result-slide data-slide-title="그림 해설 ${index + 1} · ${symbol.label}">
         <figure>
           <canvas width="512" height="414" role="img" aria-label="${symbol.alt}" data-story-layer="${index}" data-layer-ready="false"></canvas>
         </figure>
         <div class="visual-story-copy">
+          ${slideMasterNote(`자, 그림의 ${index + 1}번째 장면입니다. ${symbol.label}부터 짚어드리지요.`, '그림으로 읽는 나의 사주')}
           <span>0${index + 1} · ${symbol.label}</span>
           <h3>${symbol.title}</h3>
           <p>${symbol.body}</p>
           <p class="visual-cue">그림에서는 ${symbol.visualCue}</p>
-
+          ${index === symbols.length - 1 ? `<div class="visual-flow"><span>그림 속 힘이 이어지는 순서</span><b>${profile.flow}</b></div>` : ''}
         </div>
       </article>`).join('')}
     </div>
-    <div class="visual-flow"><span>그림 속 힘이 이어지는 순서</span><b>${profile.flow}</b></div>
   </section>`
 }
 
@@ -323,12 +325,13 @@ function seasonalHarmonyView(harmony, strategy) {
   const guidance = getLuckImageGuidance(harmony, strategy)
   const conditional = strategy.conditional.map(item => `<li><b class="element-${item.element}">${ELEMENT_PLAIN_NAMES[item.element]}</b><span>필요한 순간에 이 힘도 함께 꺼내 쓰면 좋습니다.</span></li>`).join('')
   const caution = strategy.caution.map(item => `<li><b class="element-${item.element}">${ELEMENT_PLAIN_NAMES[item.element]}</b><span>이미 충분한 힘입니다. 더 늘리기보다 쓰는 양과 속도를 조절하세요.</span></li>`).join('')
-  return `<section class="seasonal-harmony" data-testid="seasonal-harmony" aria-labelledby="seasonal-harmony-title">
+  return `<section class="seasonal-harmony result-slide" data-result-slide data-slide-title="필요한 힘과 생활 전략" data-testid="seasonal-harmony" aria-labelledby="seasonal-harmony-title">
     <header class="strategy-head">
       <p>지금의 나에게 필요한 균형</p>
       <h2 id="seasonal-harmony-title">먼저 채울 힘과 함께 챙길 힘</h2>
       <span>한꺼번에 모든 것을 바꾸지 않아도 됩니다. 먼저 필요한 힘부터 챙기고, 그다음 힘을 곁에 더하면 됩니다.</span>
     </header>
+    ${slideMasterNote('지금 가진 힘을 무조건 줄이거나 없는 힘을 전부 채우는 것이 아닙니다. 가장 먼저 필요한 힘과 곁에서 받쳐 줄 힘을 순서대로 보시지요.')}
     <div class="strategy-grid">
       ${strategyItem(strategy.priority, 'priority', '먼저 필요한 힘')}
       ${strategyItem(strategy.support, 'support', '함께 필요한 힘')}
@@ -348,9 +351,10 @@ function finalLuckImageView(data) {
   const { profile, luckImageUrl } = imagePresentation(data)
   if (!profile?.layers) return ''
   const imageAlt = `개운 이미지 — ${profile.luckTitle}`
-  return `<section class="final-luck-image" data-testid="final-luck-image" aria-labelledby="final-luck-title">
+  return `<section class="final-luck-image result-slide" data-result-slide data-slide-title="나만의 개운 이미지" data-testid="final-luck-image" aria-labelledby="final-luck-title">
     <div class="final-luck-copy">
       <p class="product-kicker">12 · ${profile.luckLabel}</p>
+      ${slideMasterNote('마지막에는 앞에서 짚은 균형을 한 장면으로 모았습니다. 그림이 어떤 힘을 가까이 두라고 말하는지 다시 확인해 보시지요.', '마지막으로 정리해 드리지요')}
       <h2 id="final-luck-title">${profile.luckTitle}</h2>
       <p>${profile.scene}</p>
       <button class="save-wallpaper" type="button" data-download-wallpaper disabled><span>휴대폰에 이미지 저장</span><b aria-hidden="true">↓</b></button>
@@ -646,6 +650,68 @@ function setupScrollReveals() {
   cards.forEach(card => observer.observe(card))
 }
 
+function setupSlideNavigation() {
+  slideObserver?.disconnect()
+  slideObserver = null
+  if (slideScrollHandler) window.removeEventListener('scroll', slideScrollHandler)
+  const slides = [...result.querySelectorAll('[data-result-slide]')]
+  if (!slides.length) return
+  activeSlideIndex = 0
+  document.documentElement.classList.add('has-result-slides')
+  result.insertAdjacentHTML('afterbegin', `<nav class="result-slide-nav" aria-label="사주 결과 슬라이드">
+    <button type="button" data-slide-previous aria-label="이전 슬라이드">←</button>
+    <div class="slide-nav-status"><span data-testid="slide-title"></span><b data-testid="slide-counter"></b></div>
+    <button type="button" data-slide-next aria-label="다음 슬라이드">→</button>
+  </nav>`)
+  const navigation = result.querySelector('.result-slide-nav')
+  const previous = navigation.querySelector('[data-slide-previous]')
+  const next = navigation.querySelector('[data-slide-next]')
+  const counter = navigation.querySelector('[data-testid="slide-counter"]')
+  const title = navigation.querySelector('[data-testid="slide-title"]')
+
+  const showIndex = (index) => {
+    activeSlideIndex = Math.max(0, Math.min(index, slides.length - 1))
+    slides.forEach((slide, slideIndex) => slide.classList.toggle('is-active-slide', slideIndex === activeSlideIndex))
+    title.textContent = slides[activeSlideIndex].dataset.slideTitle || `결과 ${activeSlideIndex + 1}`
+    counter.textContent = `${activeSlideIndex + 1} / ${slides.length}`
+    previous.disabled = activeSlideIndex === 0
+    next.disabled = activeSlideIndex === slides.length - 1
+  }
+  const moveTo = (index) => {
+    const targetIndex = Math.max(0, Math.min(index, slides.length - 1))
+    slides[targetIndex].classList.add('is-visible')
+    showIndex(targetIndex)
+    slides[targetIndex].scrollIntoView({
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      block: 'start',
+    })
+  }
+  previous.addEventListener('click', () => moveTo(activeSlideIndex - 1))
+  next.addEventListener('click', () => moveTo(activeSlideIndex + 1))
+
+  let scrollFrame = 0
+  slideScrollHandler = () => {
+    if (scrollFrame) return
+    scrollFrame = window.requestAnimationFrame(() => {
+      scrollFrame = 0
+      const headerBottom = document.querySelector('.topbar')?.getBoundingClientRect().bottom || 0
+      let nearestIndex = activeSlideIndex
+      let nearestDistance = Number.POSITIVE_INFINITY
+      slides.forEach((slide, index) => {
+        const rect = slide.getBoundingClientRect()
+        const distance = Math.abs(rect.top - headerBottom - 8)
+        if (distance < nearestDistance) {
+          nearestDistance = distance
+          nearestIndex = index
+        }
+      })
+      if (nearestIndex !== activeSlideIndex) showIndex(nearestIndex)
+    })
+  }
+  window.addEventListener('scroll', slideScrollHandler, { passive: true })
+  showIndex(0)
+}
+
 function renderResult(data, timeUnknown) {
   scrollRevealObserver?.disconnect()
   scrollRevealObserver = null
@@ -663,7 +729,7 @@ function renderResult(data, timeUnknown) {
   }
   const overall = data.interpretation.readings.overall
   const deepReadings = Object.entries(data.interpretation.readings).filter(([key]) => key !== 'overall').map(([key, reading], index) => `
-    <article class="deep-reading">
+    <article class="deep-reading result-slide" data-result-slide data-slide-title="${readingLabels[key][0]}">
       <div class="deep-reading-label"><span>${String(index + 2).padStart(2, '0')}</span><p>${readingLabels[key][0]}<small>${readingLabels[key][1]}</small></p></div>
       <div class="deep-reading-copy"><h3>${reading.title}</h3>${masterReadingView(key, reading)}</div>
     </article>`).join('')
@@ -678,8 +744,11 @@ function renderResult(data, timeUnknown) {
     </div>
     ${luckHeroView(data, overall)}
     ${visualStoryView(data)}
-    <div class="compact-section-head"><p>이미지를 고른 명식</p><h2>네 기둥 한눈에 보기</h2></div>
-    <div class="pillars" data-testid="pillars">${pillars}</div>
+    <section class="pillars-slide result-slide" data-result-slide data-slide-title="네 기둥 한눈에 보기">
+      <div class="compact-section-head"><p>이미지를 고른 명식</p><h2>네 기둥 한눈에 보기</h2></div>
+      ${slideMasterNote('이 네 기둥은 따로 떨어진 표가 아닙니다. 태어난 계절과 나를 나타내는 글자, 바깥에서 들어오는 힘이 어떻게 맞물리는지 한눈에 보시지요.')}
+      <div class="pillars" data-testid="pillars">${pillars}</div>
+    </section>
     ${seasonalHarmonyView(data.seasonalHarmony, data.balanceStrategy)}
     <section class="interpretation" data-testid="interpretation" aria-labelledby="interpretation-title">
       <header class="interpretation-head">
@@ -689,8 +758,10 @@ function renderResult(data, timeUnknown) {
       </header>
       <div class="deep-readings">${deepReadings}</div>
     </section>
-    <div class="reading-basis"><p>왜 이렇게 풀이했는지 살펴봅니다</p><h2>오행과 일간</h2></div>
-    <div class="reading-grid">
+    <section class="reading-basis-slide result-slide" data-result-slide data-slide-title="오행과 일간의 근거">
+      <div class="reading-basis"><p>왜 이렇게 풀이했는지 살펴봅니다</p><h2>오행과 일간</h2></div>
+      ${slideMasterNote('앞의 풀이는 느낌으로 한 말이 아닙니다. 나를 나타내는 글자와 다섯 힘의 분포, 글자 사이의 관계를 근거로 삼았으니 여기서 확인해 보세요.')}
+      <div class="reading-grid">
       <article class="reading-card day-master">
         <p>나를 나타내는 일간</p>
         <h3>${data.interpretation.dayMaster.stem} · ${data.interpretation.dayMaster.image}</h3>
@@ -707,13 +778,21 @@ function renderResult(data, timeUnknown) {
         <p>연결해 볼 분야: ${data.interpretation.dominant.work.join(' · ')}</p>
         <p>${data.interpretation.dominant.caution}</p>
       </article>
-    </div>
-    ${natalEvidence(data.evidence)}
-    <p class="interpretation-note">${data.interpretation.note}</p>
+      </div>
+      ${natalEvidence(data.evidence)}
+      <p class="interpretation-note">${data.interpretation.note}</p>
+    </section>
     <section class="luck-explorer" data-luck-explorer data-testid="luck-explorer" aria-labelledby="luck-title">
-      <header class="luck-explorer-head"><p>10년과 1년의 흐름</p><h2 id="luck-title">대운·세운 상세 풀이</h2><span>대운을 고른 뒤 세운을 누르면 해당 연도의 직업·재물·배우자·관계·생활 흐름을 볼 수 있습니다.</span></header>
-      <div class="cycle-tabs" role="tablist" aria-label="대운 선택">${cycleTabs}</div>
-      <div data-cycle-panel></div>
+      <section class="luck-period-slide result-slide" data-result-slide data-slide-title="10년 대운 상세 풀이">
+        <header class="luck-explorer-head"><p>10년과 1년의 흐름</p><h2 id="luck-title">대운 상세 풀이</h2><span>대운을 고르면 그 10년에 크게 드러나는 역할과 선택을 볼 수 있습니다.</span></header>
+        <div class="cycle-tabs" role="tablist" aria-label="대운 선택">${cycleTabs}</div>
+        <div data-cycle-panel></div>
+      </section>
+      <section class="annual-section result-slide" data-result-slide data-slide-title="해마다 달라지는 세운">
+        <div class="annual-title"><p>해마다 달라지는 흐름</p><h4>세운을 선택하세요</h4></div>
+        <div class="annual-tabs" data-annual-tabs role="tablist" aria-label="세운 선택"></div>
+        <div class="annual-detail" data-testid="annual-detail"></div>
+      </section>
     </section>
     ${finalLuckImageView(data)}
     <div class="calculation-receipt">
@@ -733,7 +812,8 @@ function renderResult(data, timeUnknown) {
   setupStoryCanvases(data)
   setupOverallToggle()
   setupScrollReveals()
-  result.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })
+  setupSlideNavigation()
+  result.querySelector('[data-result-slide]')?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })
 }
 
 setupHomeGallery()
