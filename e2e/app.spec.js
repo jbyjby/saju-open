@@ -40,12 +40,42 @@ test('홈 카드 속 동물만 배경과 분리되어 조금씩 움직인다', a
   expect(await motionLayers.evaluateAll(items => items.every(layer => getComputedStyle(layer).animationName !== 'none'))).toBe(true)
 
   const cardsBefore = await cards.evaluateAll(items => items.map(card => card.getBoundingClientRect().toJSON()))
-  const animationTimesBefore = await motionLayers.evaluateAll(items => items.map(layer => layer.getAnimations()[0]?.currentTime ?? 0))
-  await expect.poll(async () => motionLayers.evaluateAll(items => items.map(layer => layer.getAnimations()[0]?.currentTime ?? 0)), { timeout: 3000 })
-    .not.toEqual(animationTimesBefore)
+  const motionSamples = []
+  for (let index = 0; index < 9; index += 1) {
+    motionSamples.push(await motionLayers.evaluateAll(items => items.map(layer => {
+      const box = layer.getBoundingClientRect()
+      return { left: box.left, top: box.top }
+    })))
+    await page.waitForTimeout(250)
+  }
+  const displacement = motionSamples[0].map((_, animalIndex) => {
+    const left = motionSamples.map(sample => sample[animalIndex].left)
+    const top = motionSamples.map(sample => sample[animalIndex].top)
+    return (Math.max(...left) - Math.min(...left)) + (Math.max(...top) - Math.min(...top))
+  })
   const cardsAfter = await cards.evaluateAll(items => items.map(card => card.getBoundingClientRect().toJSON()))
 
   expect(cardsAfter).toEqual(cardsBefore)
+  expect(displacement.every(distance => distance >= 10)).toBe(true)
+})
+
+test('데스크톱에서 홈 카드에 마우스를 올리면 입체적으로 회전하고 떠오른다', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name === 'mobile', '마우스 hover 전용 효과')
+  await page.goto('/')
+  const card = page.locator('[data-home-card]').first()
+  const before = await card.boundingBox()
+  await card.hover()
+  await page.waitForTimeout(500)
+  const after = await card.boundingBox()
+  const style = await card.evaluate(element => ({
+    transform: getComputedStyle(element).transform,
+    zIndex: getComputedStyle(element).zIndex,
+    shineOpacity: getComputedStyle(element, '::after').opacity,
+  }))
+  expect(style.transform).toContain('matrix3d')
+  expect(Number(style.zIndex)).toBeGreaterThanOrEqual(5)
+  expect(Number(style.shineOpacity)).toBeGreaterThan(0)
+  expect(after.y).toBeLessThan(before.y - 4)
 })
 
 test('홈 카드 동물은 원래의 오행 색조를 유지한다', async ({ page }) => {
