@@ -150,6 +150,7 @@ legend { margin-bottom: 9px; color: var(--muted); font-size: 12px; font-weight: 
 .visual-story-card { min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 24px; background: #f7f7f3; }
 .visual-story-card.motion-reveal { opacity: 0; transform: translateY(24px) scale(.985); filter: blur(4px); transition: opacity .65s ease var(--reveal-delay, 0ms), transform .75s cubic-bezier(.2,.75,.25,1) var(--reveal-delay, 0ms), filter .65s ease var(--reveal-delay, 0ms); }
 .visual-story-card.motion-reveal.is-visible { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+.visual-story-card.motion-reveal.is-slide-target { opacity: 1; transform: none; filter: none; transition: none; }
 .visual-story-card:first-child { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); }
 .visual-story-card figure { min-height: 260px; margin: 0; overflow: hidden; background: #dfe7e7; }
 .visual-story-card canvas { width: 100%; height: 100%; min-height: 260px; display: block; object-fit: cover; }
@@ -432,13 +433,12 @@ footer p { max-width: 740px; margin: 0; }
 .final-luck-visual { min-height: 0; height: calc(100% - 36px); margin: 18px 18px 18px 0; border-radius: 24px; }
 
 @media (min-width: 701px) {
-  html.has-result-slides { scroll-snap-type: y proximity; }
   .result { padding-bottom: 120px; }
   .result-slide-nav { left: auto; right: 4px; top: 50%; bottom: auto; width: 54px; min-height: 154px; padding: 5px; grid-template-columns: 1fr; grid-template-rows: 42px 1fr 42px; transform: translateY(-50%); }
   .result-slide-nav button { width: 42px; height: 42px; }
   .slide-nav-status { min-height: 48px; padding: 3px 0; flex-direction: column; justify-content: center; }
   .slide-nav-status span { display: none; }
-  .result-slide { height: min(760px, calc(100svh - 104px)); min-height: min(560px, calc(100svh - 104px)); scroll-snap-align: start; scroll-snap-stop: normal; }
+  .result-slide { height: min(760px, calc(100svh - 104px)); min-height: min(560px, calc(100svh - 104px)); }
   .pillars-slide, .reading-basis-slide, .luck-period-slide, .annual-section, .seasonal-harmony.result-slide, .deep-reading { display: grid; align-content: center; }
   .luck-period-slide, .annual-section { align-content: start; padding: 19px 24px; }
 }

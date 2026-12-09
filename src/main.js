@@ -12,7 +12,6 @@ const minuteSelect = document.querySelector('#minute')
 const unknownTime = document.querySelector('#unknown-time')
 const leapOption = document.querySelector('#leap-option')
 let scrollRevealObserver = null
-let slideObserver = null
 let slideScrollHandler = null
 let activeSlideIndex = 0
 
@@ -651,13 +650,10 @@ function setupScrollReveals() {
 }
 
 function setupSlideNavigation() {
-  slideObserver?.disconnect()
-  slideObserver = null
   if (slideScrollHandler) window.removeEventListener('scroll', slideScrollHandler)
   const slides = [...result.querySelectorAll('[data-result-slide]')]
   if (!slides.length) return
   activeSlideIndex = 0
-  document.documentElement.classList.add('has-result-slides')
   result.insertAdjacentHTML('afterbegin', `<nav class="result-slide-nav" aria-label="사주 결과 슬라이드">
     <button type="button" data-slide-previous aria-label="이전 슬라이드">←</button>
     <div class="slide-nav-status"><span data-testid="slide-title"></span><b data-testid="slide-counter"></b></div>
@@ -677,14 +673,16 @@ function setupSlideNavigation() {
     previous.disabled = activeSlideIndex === 0
     next.disabled = activeSlideIndex === slides.length - 1
   }
+  const scrollToSlide = (slide) => {
+    const headerBottom = document.querySelector('.topbar')?.getBoundingClientRect().bottom || 0
+    const top = slide.getBoundingClientRect().top + window.scrollY - headerBottom - 11
+    window.scrollTo({ top, behavior: 'instant' })
+  }
   const moveTo = (index) => {
     const targetIndex = Math.max(0, Math.min(index, slides.length - 1))
-    slides[targetIndex].classList.add('is-visible')
+    slides[targetIndex].classList.add('is-visible', 'is-slide-target')
     showIndex(targetIndex)
-    slides[targetIndex].scrollIntoView({
-      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-      block: 'start',
-    })
+    scrollToSlide(slides[targetIndex])
   }
   previous.addEventListener('click', () => moveTo(activeSlideIndex - 1))
   next.addEventListener('click', () => moveTo(activeSlideIndex + 1))
@@ -710,6 +708,7 @@ function setupSlideNavigation() {
   }
   window.addEventListener('scroll', slideScrollHandler, { passive: true })
   showIndex(0)
+  scrollToSlide(slides[0])
 }
 
 function renderResult(data, timeUnknown) {
@@ -813,7 +812,6 @@ function renderResult(data, timeUnknown) {
   setupOverallToggle()
   setupScrollReveals()
   setupSlideNavigation()
-  result.querySelector('[data-result-slide]')?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })
 }
 
 setupHomeGallery()

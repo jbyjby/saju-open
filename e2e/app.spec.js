@@ -191,6 +191,11 @@ test('결과는 세로 스크롤과 이전·다음 슬라이드 이동을 함께
   await expect(slides.locator('[data-slide-master]')).toHaveCount(21)
   await expect(slides.locator('[data-slide-master] img')).toHaveCount(21)
   await expect(slides.first().locator('[data-slide-master] img')).toHaveAttribute('alt', /귀여운 일러스트/)
+  await expect.poll(async () => slides.first().evaluate(node => {
+    const top = node.getBoundingClientRect().top
+    const headerBottom = document.querySelector('.topbar').getBoundingClientRect().bottom
+    return top >= headerBottom + 6 && top <= headerBottom + 20
+  })).toBe(true)
   const slideFits = await slides.evaluateAll(items => items.map(slide => ({
     title: slide.dataset.slideTitle,
     clientHeight: slide.clientHeight,
