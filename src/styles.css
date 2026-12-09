@@ -47,10 +47,36 @@ h1 em { color: var(--accent); font-style: normal; }
 .intro-cta { width: fit-content; min-height: 56px; margin-top: 34px; padding: 0 20px; display: flex; align-items: center; gap: 30px; border-radius: 18px; background: var(--ink); color: #fff; font-size: 15px; font-weight: 750; text-decoration: none; transition: transform .2s, background .2s; }
 .intro-cta:hover { transform: translateY(-2px); background: #2d2e29; }
 .intro-gallery { position: relative; min-height: 520px; }
-.intro-gallery img, .intro-gallery canvas { position: absolute; width: min(39%, 220px); aspect-ratio: 9 / 16; object-fit: cover; border: 7px solid #fff; border-radius: 30px; box-shadow: var(--shadow-strong); }
-.intro-gallery img:nth-child(1), .intro-gallery canvas:nth-child(1) { left: 2%; top: 70px; transform: rotate(-8deg); }
-.intro-gallery img:nth-child(2), .intro-gallery canvas:nth-child(2) { left: 31%; top: 5px; z-index: 2; transform: rotate(2deg); }
-.intro-gallery img:nth-child(3), .intro-gallery canvas:nth-child(3) { right: 1%; top: 95px; transform: rotate(9deg); }
+.home-wallpaper-card { position: absolute; width: min(39%, 220px); aspect-ratio: 9 / 16; overflow: hidden; border: 7px solid #fff; border-radius: 30px; background: #eef0ed; box-shadow: var(--shadow-strong); isolation: isolate; }
+.home-wallpaper-card:nth-child(1) { left: 2%; top: 70px; transform: rotate(-8deg); }
+.home-wallpaper-card:nth-child(2) { left: 31%; top: 5px; z-index: 2; transform: rotate(2deg); }
+.home-wallpaper-card:nth-child(3) { right: 1%; top: 95px; transform: rotate(9deg); }
+.home-wallpaper-card canvas, .home-animal-layer, .home-animal-layer img, .home-animal-layer span { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.home-wallpaper-card canvas { z-index: 0; object-fit: cover; }
+.home-animal-layer { z-index: 1; pointer-events: none; transform-origin: 50% 68%; will-change: transform; }
+.home-animal-layer img { object-fit: cover; }
+.home-animal-layer span { background: var(--home-animal-tint); opacity: .48; -webkit-mask-image: var(--home-animal-mask); mask-image: var(--home-animal-mask); -webkit-mask-size: cover; mask-size: cover; -webkit-mask-position: center; mask-position: center; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+.home-wallpaper-card[data-home-pose="front"] .home-animal-layer { animation: home-animal-breathe 3.6s ease-in-out infinite; }
+.home-wallpaper-card[data-home-pose="jump"] .home-animal-layer { animation: home-animal-hop 2.9s cubic-bezier(.45, 0, .35, 1) infinite; }
+.home-wallpaper-card[data-home-pose="side"] .home-animal-layer,
+.home-wallpaper-card[data-home-pose="upright"] .home-animal-layer { animation: home-animal-sway 4.1s ease-in-out infinite; }
+.home-wallpaper-card:nth-child(2) .home-animal-layer { animation-delay: -.8s; }
+.home-wallpaper-card:nth-child(3) .home-animal-layer { animation-delay: -1.55s; }
+@keyframes home-animal-breathe {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  45% { transform: translate3d(0, -1.1%, 0) scale(1.018, .992); }
+  65% { transform: translate3d(0, -.3%, 0) scale(.998, 1.008); }
+}
+@keyframes home-animal-hop {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  42% { transform: translate3d(-.5%, -2.8%, 0) rotate(-1.2deg); }
+  58% { transform: translate3d(.3%, -2.1%, 0) rotate(.8deg); }
+  76% { transform: translate3d(0, .35%, 0) rotate(0deg); }
+}
+@keyframes home-animal-sway {
+  0%, 100% { transform: translate3d(-.45%, 0, 0) rotate(-.7deg); }
+  50% { transform: translate3d(.55%, -1.2%, 0) rotate(.8deg); }
+}
 
 .calculator, .method { max-width: 1184px; margin: 0 auto 100px; padding: 46px; display: grid; grid-template-columns: 54px 1fr; gap: 22px; border-radius: 32px; background: var(--surface); box-shadow: var(--shadow); }
 .section-index { padding-top: 7px; color: var(--accent); font-size: 13px; font-weight: 800; }
@@ -460,8 +486,8 @@ footer p { max-width: 740px; margin: 0; }
   h1 { font-size: clamp(43px, 13vw, 61px); }
   .lede { font-size: 15px; }
   .intro-gallery { min-height: 355px; }
-  .intro-gallery img, .intro-gallery canvas { width: 39%; border-width: 5px; border-radius: 24px; }
-  .intro-gallery img:nth-child(1), .intro-gallery canvas:nth-child(1) { top: 60px; }.intro-gallery img:nth-child(2), .intro-gallery canvas:nth-child(2) { top: 5px; }.intro-gallery img:nth-child(3), .intro-gallery canvas:nth-child(3) { top: 72px; }
+  .home-wallpaper-card { width: 39%; border-width: 5px; border-radius: 24px; }
+  .home-wallpaper-card:nth-child(1) { top: 60px; }.home-wallpaper-card:nth-child(2) { top: 5px; }.home-wallpaper-card:nth-child(3) { top: 72px; }
   .calculator, .method { margin: 0 12px 70px; padding: 27px 18px; grid-template-columns: 1fr; gap: 10px; border-radius: 26px; }
   .section-index { display: none; }
   .date-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }.date-grid label:first-child { grid-column: 1 / -1; }
@@ -544,6 +570,7 @@ footer p { max-width: 740px; margin: 0; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  .home-animal-layer { animation: none !important; transform: none !important; }
   .motion-orb { display: none; }
   .motion-path { opacity: .08; }
 }

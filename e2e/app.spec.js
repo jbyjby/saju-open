@@ -28,12 +28,68 @@ test('홈 화면은 동물과 포즈가 달라지는 귀여운 배경화면 3종
   expect(new Set(facings)).toEqual(new Set(['right', 'front', 'left']))
 })
 
+test('홈 카드 속 동물만 배경과 분리되어 조금씩 움직인다', async ({ page }) => {
+  await page.goto('/')
+  const cards = page.locator('[data-home-card]')
+  const animals = page.locator('img[data-home-animal]')
+  const motionLayers = page.locator('[data-home-animal-motion]')
+  await expect(cards).toHaveCount(3)
+  await expect(animals).toHaveCount(3)
+  await expect(motionLayers).toHaveCount(3)
+  await expect.poll(async () => animals.evaluateAll(items => items.every(image => image.complete && image.naturalWidth > 0))).toBe(true)
+  expect(await motionLayers.evaluateAll(items => items.every(layer => getComputedStyle(layer).animationName !== 'none'))).toBe(true)
+
+  const cardsBefore = await cards.evaluateAll(items => items.map(card => card.getBoundingClientRect().toJSON()))
+  const animationTimesBefore = await motionLayers.evaluateAll(items => items.map(layer => layer.getAnimations()[0]?.currentTime ?? 0))
+  await expect.poll(async () => motionLayers.evaluateAll(items => items.map(layer => layer.getAnimations()[0]?.currentTime ?? 0)), { timeout: 3000 })
+    .not.toEqual(animationTimesBefore)
+  const cardsAfter = await cards.evaluateAll(items => items.map(card => card.getBoundingClientRect().toJSON()))
+
+  expect(cardsAfter).toEqual(cardsBefore)
+})
+
+test('홈 카드 동물은 원래의 오행 색조를 유지한다', async ({ page }) => {
+  await page.goto('/')
+  const tints = page.locator('[data-home-animal-tint]')
+  await expect(tints).toHaveCount(3)
+  expect(await tints.evaluateAll(items => items.every(layer => {
+    const style = getComputedStyle(layer)
+    const image = layer.previousElementSibling
+    return style.backgroundColor !== 'rgba(0, 0, 0, 0)'
+      && style.maskImage.includes(image.src)
+      && Number(style.opacity) > 0
+  }))).toBe(true)
+})
+
 test('홈 레이어를 불러오지 못해도 빈 카드 대신 대체 화면을 그린다', async ({ page }) => {
-  await page.route('**/generic-layers/protagonists/**', route => route.abort())
+  await page.route('**/generic-layers/environments/**', route => route.abort())
   await page.goto('/')
   const canvases = page.locator('.intro-gallery canvas[data-home-wallpaper]')
   await expect.poll(async () => canvases.evaluateAll((items) => items.map((canvas) => canvas.dataset.layerReady))).toEqual(['error', 'error', 'error'])
-  await expect(canvases.first()).toHaveAttribute('aria-label', '행운 배경화면을 불러오지 못했습니다')
+  await expect(page.locator('[data-home-card]').first()).toHaveAttribute('aria-label', '행운 배경화면을 불러오지 못했습니다')
+})
+
+test('홈 동물 레이어를 불러오지 못해도 카드 전체를 대체 화면으로 바꾼다', async ({ page }) => {
+  await page.route('**/generic-layers/protagonists/**', route => route.abort())
+  await page.goto('/')
+  const canvases = page.locator('.intro-gallery canvas[data-home-wallpaper]')
+  await expect.poll(async () => canvases.evaluateAll(items => items.map(canvas => canvas.dataset.layerReady))).toEqual(['error', 'error', 'error'])
+  await expect(page.locator('[data-home-card]').first()).toHaveAttribute('aria-label', '행운 배경화면을 불러오지 못했습니다')
+  expect(await page.locator('img[data-home-animal]').evaluateAll(items => items.every(image => image.hidden))).toBe(true)
+})
+
+test('움직임 줄이기에서는 홈 카드 동물 애니메이션을 완전히 멈춘다', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  const animals = page.locator('img[data-home-animal]')
+  const motionLayers = page.locator('[data-home-animal-motion]')
+  await expect(animals).toHaveCount(3)
+  await expect(motionLayers).toHaveCount(3)
+  await expect.poll(async () => animals.evaluateAll(items => items.every(image => image.complete && image.naturalWidth > 0))).toBe(true)
+  expect(await motionLayers.evaluateAll(items => items.every(layer => {
+    const style = getComputedStyle(layer)
+    return style.animationName === 'none' && style.transform === 'none'
+  }))).toBe(true)
 })
 
 test('생년월일을 입력하면 사주와 근거가 표시된다', async ({ page }) => {

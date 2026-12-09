@@ -507,16 +507,40 @@ async function setupHomeGallery() {
   const choices = pickHomeGallery()
   await Promise.all(canvases.map(async (canvas, index) => {
     const choice = choices[index]
+    const card = canvas.closest('[data-home-card]')
+    const motionLayer = card?.querySelector('[data-home-animal-motion]')
+    const animal = card?.querySelector('[data-home-animal]')
+    const tintLayer = card?.querySelector('[data-home-animal-tint]')
     canvas.dataset.homeAnimal = choice.animal
     canvas.dataset.homePose = choice.pose
     canvas.dataset.homeFacing = choice.facing
     canvas.dataset.layerReady = 'false'
-    canvas.setAttribute('aria-label', choice.alt)
+    card?.setAttribute('aria-label', choice.alt)
+    if (card) card.dataset.homePose = choice.pose
+    let animalReady = Promise.resolve(true)
+    if (animal) {
+      const animalUrl = new URL(`./luck-images/generic-layers/${choice.layers[2]}`, document.baseURI).href
+      animal.dataset.homeAnimal = choice.animal
+      animal.dataset.homePose = choice.pose
+      if (motionLayer) motionLayer.dataset.homePose = choice.pose
+      if (tintLayer) {
+        tintLayer.style.setProperty('--home-animal-tint', choice.tint)
+        tintLayer.style.setProperty('--home-animal-mask', `url("${animalUrl}")`)
+      }
+      animalReady = new Promise((resolve) => {
+        animal.addEventListener('load', () => resolve(true), { once: true })
+        animal.addEventListener('error', () => resolve(false), { once: true })
+      })
+      animal.src = animalUrl
+    }
     try {
       await drawLayerStack(canvas, {
         characterTint: choice.tint,
-        layers: { basePath: 'generic-layers', home: choice.layers },
+        layers: { basePath: 'generic-layers', home: choice.layers.slice(0, 2) },
       }, 'home')
+      canvas.dataset.layerReady = 'false'
+      if (!await animalReady) throw new Error('동물 이미지를 불러오지 못했습니다.')
+      canvas.dataset.layerReady = 'true'
     } catch (error) {
       const context = canvas.getContext('2d')
       const gradient = context.createLinearGradient(0, 0, 0, canvas.height)
@@ -528,7 +552,9 @@ async function setupHomeGallery() {
       context.beginPath()
       context.arc(canvas.width * 0.5, canvas.height * 0.42, canvas.width * 0.22, 0, Math.PI * 2)
       context.fill()
-      canvas.setAttribute('aria-label', '행운 배경화면을 불러오지 못했습니다')
+      card?.setAttribute('aria-label', '행운 배경화면을 불러오지 못했습니다')
+      if (animal) animal.hidden = true
+      if (motionLayer) motionLayer.hidden = true
       canvas.dataset.layerReady = 'error'
       console.error(error)
     }
