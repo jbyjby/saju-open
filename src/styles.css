@@ -147,13 +147,15 @@ legend { margin-bottom: 9px; color: var(--muted); font-size: 12px; font-weight: 
 .image-badge b { font-size: 13px; }
 .luck-hero-copy { min-width: 0; min-height: 0; max-height: 100%; padding: clamp(24px, 2.6vw, 38px); align-self: center; overflow-y: auto; scrollbar-width: thin; }
 .product-kicker { margin: 0 0 11px; color: var(--lime); font-size: 11px; font-weight: 800; letter-spacing: .07em; }
-.master-visual-stage { position: relative; min-width: 0; min-height: 0; height: 100%; overflow: hidden; background: radial-gradient(circle at 72% 28%, #4a4d45 0, #2d2f2a 42%, #1e201c 100%); }
-.fortune-picture-bubble { position: absolute; z-index: 2; top: 22px; right: 28px; width: auto; height: calc(100% - 52px); aspect-ratio: 9 / 16; margin: 0; overflow: visible; border: 6px solid #f8f4e9; border-radius: 34px 34px 34px 12px; background: #dfe7e7; box-shadow: 0 26px 54px rgba(0,0,0,.34); }
+.master-visual-composition { position: relative; min-width: 0; min-height: 0; height: 100%; overflow: hidden; background: radial-gradient(circle at 72% 28%, #4a4d45 0, #2d2f2a 42%, #1e201c 100%); }
+.master-visual-stage { position: absolute; inset: 18px 18px 18px 58px; overflow: visible; }
+.fortune-picture-bubble { position: absolute; z-index: 2; top: 0; right: 0; width: auto; height: 100%; aspect-ratio: 9 / 16; margin: 0; overflow: visible; border: 6px solid #f8f4e9; border-radius: 34px 34px 34px 12px; background: #dfe7e7; box-shadow: 0 26px 54px rgba(0,0,0,.34); }
 .fortune-picture-bubble::before { content: ''; position: absolute; z-index: 4; left: -25px; bottom: 58px; width: 31px; height: 34px; background: #f8f4e9; clip-path: polygon(100% 0, 100% 100%, 0 82%); }
 .fortune-picture-bubble::after { border-radius: 27px 27px 27px 7px; }
 .fortune-picture-bubble .layered-wallpaper, .fortune-picture-bubble .layered-fallback { border-radius: 27px 27px 27px 7px; }
-.fortune-master-portrait { position: absolute; z-index: 5; left: 18px; bottom: 15px; width: 138px; height: 156px; display: block; object-fit: cover; object-position: center 18%; border: 4px solid #f8f4e9; border-radius: 40px 40px 28px 28px; background: #ead7b5; box-shadow: 0 18px 38px rgba(0,0,0,.38); }
-.fortune-master-name { position: absolute; z-index: 6; left: 39px; bottom: 8px; padding: 5px 11px; border-radius: 999px; background: var(--lime); color: #1d1f1a; font-size: 9px; font-weight: 850; letter-spacing: .03em; }
+.fortune-master-anchor { position: absolute; z-index: 5; left: 14px; bottom: 14px; width: 190px; height: 204px; }
+.fortune-master-portrait { width: 100%; height: 100%; display: block; object-fit: cover; object-position: center 18%; border: 4px solid #f8f4e9; border-radius: 46px 46px 31px 31px; background: #ead7b5; box-shadow: 0 18px 38px rgba(0,0,0,.38); }
+.fortune-master-name { position: absolute; z-index: 2; left: 43px; bottom: -7px; padding: 5px 11px; border-radius: 999px; background: var(--lime); color: #1d1f1a; font-size: 9px; font-weight: 850; letter-spacing: .03em; }
 .fortune-opening { padding-bottom: 15px; border-bottom: 1px solid #3d4038; }
 .fortune-opening small { display: block; color: var(--lime); font-size: 9px; font-weight: 800; letter-spacing: .08em; }
 .fortune-opening strong { display: block; margin-top: 3px; color: #fff; font-size: 15px; line-height: 1.35; }
@@ -479,8 +481,9 @@ footer p { max-width: 740px; margin: 0; }
   .intro-copy { max-width: 680px; }
   .intro-gallery { min-height: 430px; max-width: 650px; width: 100%; margin: auto; }
   .luck-hero { height: auto; min-height: 0; grid-template-columns: 1fr; border-radius: 27px; }
-  .master-visual-stage { width: 100%; height: min(620px, calc(100svh - 104px)); min-height: 560px; }
-  .fortune-picture-bubble { top: 20px; right: 28px; width: auto; height: calc(100% - 46px); aspect-ratio: 9 / 16; }
+  .master-visual-composition { width: 100%; height: min(620px, calc(100svh - 104px)); min-height: 560px; }
+  .master-visual-stage { inset: 20px 28px 20px 58px; }
+  .fortune-picture-bubble { top: 0; right: auto; left: 140px; width: auto; height: 100%; aspect-ratio: 9 / 16; }
   .luck-hero-copy { max-height: none; padding: 38px; overflow-y: visible; }
   .strategy-head, .interpretation-head, .luck-explorer-head { grid-template-columns: 1fr; }
   .strategy-head > p, .interpretation-head > p:first-child, .luck-explorer-head > p { grid-column: auto; }
@@ -508,10 +511,11 @@ footer p { max-width: 740px; margin: 0; }
   .visual-story-copy, .visual-story-card:first-child .visual-story-copy { padding: 22px; }
   .result-head { display: block; padding: 18px 3px; }.result-head h2 { margin-bottom: 10px; }.result-meta { justify-content: flex-start; }
   .luck-hero { height: auto; min-height: 0; grid-template-columns: 1fr; border-radius: 27px; }
-  .master-visual-stage { width: 100%; height: auto; min-height: 0; aspect-ratio: 4 / 5; }
-  .fortune-picture-bubble { top: 16px; right: 18px; width: auto; height: calc(100% - 36px); aspect-ratio: 9 / 16; }
-  .fortune-master-portrait { left: 14px; bottom: 14px; width: 112px; height: 128px; }
-  .fortune-master-name { left: 29px; bottom: 7px; }
+  .master-visual-composition { width: 100%; height: auto; min-height: 0; aspect-ratio: 4 / 5; }
+  .master-visual-stage { inset: 14px 12px 14px 70px; }
+  .fortune-picture-bubble { top: 0; right: 0; left: auto; width: auto; height: 100%; aspect-ratio: 9 / 16; }
+  .fortune-master-anchor { left: 14px; bottom: 14px; width: 120px; height: 136px; }
+  .fortune-master-name { left: 24px; bottom: -7px; }
   .luck-hero-copy { padding: 30px 23px 27px; }
   .fortune-opening strong { font-size: 14px; }
   .fortune-reading > h2 { font-size: clamp(35px, 10vw, 48px); }

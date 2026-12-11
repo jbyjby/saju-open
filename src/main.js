@@ -268,12 +268,16 @@ function luckHeroView(data, overall) {
     : `<img src="${imageUrl}" alt="${imageAlt}" />`
   const saveButton = profile?.layers ? '' : '<button class="save-wallpaper" type="button" data-download-wallpaper><span>휴대폰에 이미지 저장</span><b aria-hidden="true">↓</b></button>'
   return `<section class="luck-hero result-slide" data-result-slide data-slide-title="총운과 사주 그림" data-testid="luck-hero" aria-labelledby="luck-hero-title">
-    <div class="master-visual-stage" data-slide-master data-testid="fortune-master" aria-label="백운 선생이 사주 그림을 보여 주는 장면">
-      <figure class="luck-visual fortune-picture-bubble" data-master-picture-bubble>
-        ${visual}
-      </figure>
-      <img class="fortune-master-portrait" src="${import.meta.env.BASE_URL}fortune-master.jpg" alt="사주를 설명하는 역술인 할아버지의 귀여운 일러스트" />
-      <span class="fortune-master-name">백운 선생</span>
+    <div class="master-visual-composition">
+      <div class="master-visual-stage" aria-label="백운 선생이 보여 주는 사주 그림">
+        <figure class="luck-visual fortune-picture-bubble" data-master-picture-bubble>
+          ${visual}
+        </figure>
+      </div>
+      <div class="fortune-master-anchor" data-slide-master data-testid="fortune-master" aria-label="백운 선생">
+        <img class="fortune-master-portrait" src="${import.meta.env.BASE_URL}fortune-master.jpg" alt="사주를 설명하는 역술인 할아버지의 귀여운 일러스트" />
+        <span class="fortune-master-name">백운 선생</span>
+      </div>
     </div>
     <div class="luck-hero-copy" data-testid="overall-reading" tabindex="0" aria-label="역술인 할아버지가 설명하는 사주 그림과 핵심 판정">
       <p class="product-kicker">${profile?.layers ? `01 · ${profile.natalLabel}` : '총운에서 고른 개운 이미지'}</p>

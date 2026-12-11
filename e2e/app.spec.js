@@ -137,22 +137,24 @@ test('홈 화면에서는 계산 기준과 출처 섹션과 메뉴를 보여 주
   await expect(page.locator('#method')).toHaveCount(0)
 })
 
-test('첫 결과는 왼쪽 아래 역술인이 그림 말풍선을 보여 준다', async ({ page }, testInfo) => {
+test('첫 결과는 왼쪽 아래 역술인이 그림 말풍선을 보여 준다', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: '내 대박 배경화면 받기' }).click()
+  const composition = page.locator('.master-visual-composition')
   const stage = page.locator('.master-visual-stage')
-  const portrait = stage.getByRole('img', { name: '사주를 설명하는 역술인 할아버지의 귀여운 일러스트' })
+  const portrait = composition.getByRole('img', { name: '사주를 설명하는 역술인 할아버지의 귀여운 일러스트' })
   const bubble = stage.locator('[data-master-picture-bubble]')
+  await expect(composition).toBeVisible()
   await expect(stage).toBeVisible()
   await expect(portrait).toBeVisible()
+  await expect(stage.locator('.fortune-master-portrait')).toHaveCount(0)
   await expect(bubble.locator('canvas.layered-wallpaper')).toHaveCount(1)
-  if (testInfo.project.name === 'desktop') {
-    const portraitBox = await portrait.boundingBox()
-    const bubbleBox = await bubble.boundingBox()
-    const stageBox = await stage.boundingBox()
-    expect(portraitBox.x).toBeLessThan(bubbleBox.x)
-    expect(portraitBox.y + portraitBox.height).toBeGreaterThan(stageBox.y + stageBox.height - 48)
-  }
+  const portraitBox = await portrait.boundingBox()
+  const bubbleBox = await bubble.boundingBox()
+  const compositionBox = await composition.boundingBox()
+  expect(portraitBox.x).toBeLessThan(bubbleBox.x)
+  expect(portraitBox.x + portraitBox.width).toBeGreaterThan(bubbleBox.x)
+  expect(portraitBox.y + portraitBox.height).toBeGreaterThan(compositionBox.y + compositionBox.height - 48)
 })
 
 test('태블릿 폭에서도 역술인과 그림 말풍선이 잘리지 않는다', async ({ page }, testInfo) => {
@@ -161,24 +163,28 @@ test('태블릿 폭에서도 역술인과 그림 말풍선이 잘리지 않는�
   await page.getByRole('button', { name: '내 대박 배경화면 받기' }).click()
   for (const width of [900, 800, 701]) {
     await page.setViewportSize({ width, height: 720 })
-    const geometry = await page.locator('.master-visual-stage').evaluate(stage => {
+    const geometry = await page.locator('.master-visual-composition').evaluate(composition => {
+      const stage = composition.querySelector('.master-visual-stage')
       const bubble = stage.querySelector('[data-master-picture-bubble]').getBoundingClientRect()
-      const portrait = stage.querySelector('.fortune-master-portrait').getBoundingClientRect()
+      const portrait = composition.querySelector('.fortune-master-portrait').getBoundingClientRect()
       const bounds = stage.getBoundingClientRect()
+      const compositionBounds = composition.getBoundingClientRect()
       return {
         bubbleLeft: bubble.left,
         bubbleRight: bubble.right,
         portraitLeft: portrait.left,
+        portraitRight: portrait.right,
         portraitBottom: portrait.bottom,
         stageLeft: bounds.left,
         stageRight: bounds.right,
-        stageBottom: bounds.bottom,
+        compositionBottom: compositionBounds.bottom,
       }
     })
     expect(geometry.bubbleLeft).toBeGreaterThanOrEqual(geometry.stageLeft)
     expect(geometry.bubbleRight).toBeLessThanOrEqual(geometry.stageRight)
     expect(geometry.portraitLeft).toBeLessThan(geometry.bubbleLeft)
-    expect(geometry.portraitBottom).toBeGreaterThan(geometry.stageBottom - 48)
+    expect(geometry.portraitRight).toBeGreaterThan(geometry.bubbleLeft)
+    expect(geometry.portraitBottom).toBeGreaterThan(geometry.compositionBottom - 48)
   }
 })
 
