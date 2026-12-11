@@ -56,26 +56,34 @@ test('홈 카드 속 동물만 배경과 분리되어 조금씩 움직인다', a
   const cardsAfter = await cards.evaluateAll(items => items.map(card => card.getBoundingClientRect().toJSON()))
 
   expect(cardsAfter).toEqual(cardsBefore)
-  expect(displacement.every(distance => distance >= 10)).toBe(true)
+  expect(displacement.every(distance => distance >= 14)).toBe(true)
 })
 
-test('데스크톱에서 홈 카드에 마우스를 올리면 입체적으로 회전하고 떠오른다', async ({ page }, testInfo) => {
+test('데스크톱에서 세 홈 카드는 부드럽고 서로 다른 방향으로 입체 회전한다', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name === 'mobile', '마우스 hover 전용 효과')
   await page.goto('/')
-  const card = page.locator('[data-home-card]').first()
-  const before = await card.boundingBox()
-  await card.hover()
-  await page.waitForTimeout(500)
-  const after = await card.boundingBox()
-  const style = await card.evaluate(element => ({
-    transform: getComputedStyle(element).transform,
-    zIndex: getComputedStyle(element).zIndex,
-    shineOpacity: getComputedStyle(element, '::after').opacity,
-  }))
-  expect(style.transform).toContain('matrix3d')
-  expect(Number(style.zIndex)).toBeGreaterThanOrEqual(5)
-  expect(Number(style.shineOpacity)).toBeGreaterThan(0)
-  expect(after.y).toBeLessThan(before.y - 4)
+  const cards = page.locator('[data-home-card]')
+  const transforms = []
+  for (let index = 0; index < 3; index += 1) {
+    const card = cards.nth(index)
+    const before = await card.boundingBox()
+    await card.hover()
+    await page.waitForTimeout(850)
+    const after = await card.boundingBox()
+    const style = await card.evaluate(element => ({
+      transform: getComputedStyle(element).transform,
+      transitionDuration: getComputedStyle(element).transitionDuration,
+      zIndex: getComputedStyle(element).zIndex,
+      shineOpacity: getComputedStyle(element, '::after').opacity,
+    }))
+    transforms.push(style.transform)
+    expect(style.transform).toContain('matrix3d')
+    expect(Number.parseFloat(style.transitionDuration)).toBeGreaterThanOrEqual(.7)
+    expect(Number(style.zIndex)).toBeGreaterThanOrEqual(5)
+    expect(Number(style.shineOpacity)).toBeGreaterThan(0)
+    expect(after.y).toBeLessThan(before.y - 4)
+  }
+  expect(new Set(transforms).size).toBe(3)
 })
 
 test('홈 카드 동물은 원래의 오행 색조를 유지한다', async ({ page }) => {
@@ -122,6 +130,58 @@ test('움직임 줄이기에서는 홈 카드 동물 애니메이션을 완전�
   }))).toBe(true)
 })
 
+test('홈 화면에서는 계산 기준과 출처 섹션과 메뉴를 보여 주지 않는다', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: '계산 기준과 출처' })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: '계산 기준' })).toHaveCount(0)
+  await expect(page.locator('#method')).toHaveCount(0)
+})
+
+test('첫 결과는 왼쪽 아래 역술인이 그림 말풍선을 보여 준다', async ({ page }, testInfo) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: '내 대박 배경화면 받기' }).click()
+  const stage = page.locator('.master-visual-stage')
+  const portrait = stage.getByRole('img', { name: '사주를 설명하는 역술인 할아버지의 귀여운 일러스트' })
+  const bubble = stage.locator('[data-master-picture-bubble]')
+  await expect(stage).toBeVisible()
+  await expect(portrait).toBeVisible()
+  await expect(bubble.locator('canvas.layered-wallpaper')).toHaveCount(1)
+  if (testInfo.project.name === 'desktop') {
+    const portraitBox = await portrait.boundingBox()
+    const bubbleBox = await bubble.boundingBox()
+    const stageBox = await stage.boundingBox()
+    expect(portraitBox.x).toBeLessThan(bubbleBox.x)
+    expect(portraitBox.y + portraitBox.height).toBeGreaterThan(stageBox.y + stageBox.height - 48)
+  }
+})
+
+test('태블릿 폭에서도 역술인과 그림 말풍선이 잘리지 않는다', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name === 'mobile', '태블릿 가로폭 검증은 데스크톱 브라우저에서 수행')
+  await page.goto('/')
+  await page.getByRole('button', { name: '내 대박 배경화면 받기' }).click()
+  for (const width of [900, 800, 701]) {
+    await page.setViewportSize({ width, height: 720 })
+    const geometry = await page.locator('.master-visual-stage').evaluate(stage => {
+      const bubble = stage.querySelector('[data-master-picture-bubble]').getBoundingClientRect()
+      const portrait = stage.querySelector('.fortune-master-portrait').getBoundingClientRect()
+      const bounds = stage.getBoundingClientRect()
+      return {
+        bubbleLeft: bubble.left,
+        bubbleRight: bubble.right,
+        portraitLeft: portrait.left,
+        portraitBottom: portrait.bottom,
+        stageLeft: bounds.left,
+        stageRight: bounds.right,
+        stageBottom: bounds.bottom,
+      }
+    })
+    expect(geometry.bubbleLeft).toBeGreaterThanOrEqual(geometry.stageLeft)
+    expect(geometry.bubbleRight).toBeLessThanOrEqual(geometry.stageRight)
+    expect(geometry.portraitLeft).toBeLessThan(geometry.bubbleLeft)
+    expect(geometry.portraitBottom).toBeGreaterThan(geometry.stageBottom - 48)
+  }
+})
+
 test('생년월일을 입력하면 사주와 근거가 표시된다', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('heading', { name: '휴대폰에 저장해 두는 나만의 대박 배경화면' })).toBeVisible()
@@ -138,8 +198,8 @@ test('생년월일을 입력하면 사주와 근거가 표시된다', async ({ p
   await expect(masterImage).toBeVisible()
   await expect(masterImage).toHaveAttribute('src', /fortune-master\.jpg$/)
   expect(await masterImage.evaluate(image => image.complete && image.naturalWidth >= 1024)).toBe(true)
-  await expect(master).toContainText('에헴, 자리에 편히 앉으세요.')
-  await expect(master).toContainText('사주를 찬찬히 짚어보았습니다.')
+  await expect(page.locator('.fortune-opening')).toContainText('에헴, 자리에 편히 앉으세요.')
+  await expect(page.locator('.fortune-opening')).toContainText('사주를 찬찬히 짚어보았습니다.')
   await expect(page.getByTestId('pillars')).toContainText('丙寅')
   await expect(page.getByTestId('luck-hero')).toContainText('그림으로 만나는 나의 사주')
   await expect(page.getByTestId('luck-hero')).toContainText('먼저 필요한 힘')
@@ -221,7 +281,7 @@ test('생년월일을 입력하면 사주와 근거가 표시된다', async ({ p
   await expect(page.getByTestId('annual-detail')).toContainText('1990년')
   await expect(page.getByTestId('annual-detail')).not.toContainText('1989년')
   await expect(page.getByRole('tab', { name: /1990년.*庚午/ })).toHaveAttribute('aria-selected', 'true')
-  await expect(page.getByRole('heading', { name: '계산 기준과 출처' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '계산 기준과 출처' })).toHaveCount(0)
   await expect(page.locator('body')).not.toHaveCSS('overflow-x', 'scroll')
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)
   expect(overflow).toBe(true)
@@ -275,8 +335,8 @@ test('결과는 세로 스크롤과 이전·다음 슬라이드 이동을 함께
   const slides = page.locator('[data-result-slide]')
   await expect(slides).toHaveCount(21)
   await expect(slides.locator('[data-slide-master]')).toHaveCount(21)
-  await expect(slides.locator('[data-slide-master] img')).toHaveCount(21)
-  await expect(slides.first().locator('[data-slide-master] img')).toHaveAttribute('alt', /귀여운 일러스트/)
+  await expect(slides.locator('[data-slide-master] > img')).toHaveCount(21)
+  await expect(slides.first().locator('[data-slide-master] > img')).toHaveAttribute('alt', /귀여운 일러스트/)
   await expect.poll(async () => slides.first().evaluate(node => {
     const top = node.getBoundingClientRect().top
     const headerBottom = document.querySelector('.topbar').getBoundingClientRect().bottom

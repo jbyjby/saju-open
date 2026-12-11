@@ -19,7 +19,6 @@
     <a class="brand" href="#top" aria-label="사이 처음으로"><span>사이</span><small>사주 맞춤 배경화면</small></a>
     <nav aria-label="주요 메뉴">
       <a href="#reading">배경화면 받기</a>
-      <a href="#method">계산 기준</a>
     </nav>
   </header>
 
@@ -90,33 +89,6 @@
 
     <section id="result" class="result" hidden aria-live="polite"></section>
 
-    <section class="method" id="method" aria-labelledby="method-title">
-      <div class="section-index" aria-hidden="true">02</div>
-      <div class="section-body">
-        <div class="section-heading">
-          <p>투명한 계산</p>
-          <h2 id="method-title">계산 기준과 출처</h2>
-        </div>
-        <p class="method-intro">저장된 만세력 표를 조회하는 방식이 아닙니다. 오픈소스 역법 계산과 명시된 보정 규칙을 사용하며, 계산과 해석을 구분해 표시합니다.</p>
-        <div class="source-list">
-          <article><span>01</span><div><h3>절기·연주·월주·음양력 변환·대운</h3><p><a href="https://github.com/6tail/lunar-javascript" target="_blank" rel="noreferrer">6tail lunar-javascript v1.7.7</a>의 역법 계산을 사용합니다. MIT 라이선스입니다.</p></div></article>
-          <article><span>02</span><div><h3>일주와 시주</h3><p>일주는 라이브러리의 율리우스일 기반 결과를 사용합니다. 시주는 입력 시각에 서울 경도 126.98° 기준 평균태양시 −32분을 적용한 뒤 계산합니다.</p></div></article>
-          <article><span>03</span><div><h3>한국 표준시 이력</h3><p>실행 환경의 IANA <code>Asia/Seoul</code> 시간대 데이터로 해당 날짜의 역사적 UTC 오프셋을 확인해 결과에 표시합니다.</p></div></article>
-          <article><span>04</span><div><h3>해석 규칙</h3><p>오행·일간·십신·십이운성과 천간합, 지지의 합·충·형·해·파·삼합·방합을 별도 규칙으로 판정합니다. 종합 보완 전략은 월령 후보를 표면 글자·지장간·뿌리·생극 흐름으로 다시 비교합니다. 합 계열은 관계 신호만 표시하며 합화를 확정하지 않습니다.</p></div></article>
-          <article><span>05</span><div><h3>조화용신 일간×월령 표</h3><p><a href="https://koreascience.kr/article/JAKO202523450404274.pdf" target="_blank" rel="noreferrer">『난강망』의 새로운 해석, 조화용신론의 이론적 고찰</a>에 수록된 10일간×12월령 표를 계절 균형 후보에 사용합니다. 이 표만으로 최종 용신을 확정하지 않습니다.</p></div></article>
-        </div>
-        <details>
-          <summary>참고 자료의 리서치 구조 보기</summary>
-          <div class="research-grid">
-            <p><b>오행</b><span>성향, 과다·부족, 관련 활동과 분야</span></p>
-            <p><b>십신</b><span>적성, 관계 방식, 신강·신약과 직업 해석</span></p>
-            <p><b>일간·신살</b><span>일간 10종, 신살 판정과 상담 절차</span></p>
-            <p><b>직업</b><span>KECO·커리어넷·한국직업사전 기반 분류</span></p>
-          </div>
-          <p class="source-caveat">제공된 참고 이미지의 문서 구조를 반영했습니다. 원문 98건과 직업 200개 데이터 파일은 전달받지 않아 이 버전에 포함하거나 출처 검증 완료로 표시하지 않았습니다.</p>
-        </details>
-      </div>
-    </section>
   </main>
 
   <footer>
