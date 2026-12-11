@@ -350,8 +350,7 @@ export function getSajuVisualProfile(data) {
     luckTitle: '따뜻한 온기와 맑은 물을 받아 힘을 얻는 푸른 개',
     title: '차가운 늦겨울, 따뜻한 빛과 맑은 물을 받는 푸른 개',
     tags: ['#큰나무처럼곧게', '#차가운늦겨울', '#겨울태양', '#맑은물', '#가까운온기'],
-    readingLabel: '그림으로 읽는 나의 사주',
-    overall: '당신은 차가운 겨울 땅에 서 있는 푸른 개입니다. 이 푸른 개는 큰 나무처럼 곧게 자라고, 한번 정한 방향을 쉽게 놓지 않는 당신을 보여 줍니다. 눈 덮인 땅은 시작하기 전에 몸과 마음을 충분히 데워야 하는 환경입니다. 뒤의 큰 태양은 이미 가진 밝은 추진력이고, 얼지 않은 맑은 물은 생각과 감각을 다시 살리는 힘입니다. 따뜻한 빛이 가까이 오래 머물 때, 당신은 물을 마신 푸른 개처럼 다시 힘을 내서 움직일 수 있습니다.',
+    overall: '당신은 차가운 겨울에도 방향을 잃지 않는 푸른 개입니다. 따뜻한 빛과 맑은 물을 가까이 둘수록 추진력과 판단력이 살아납니다.',
     scene: '차가운 환경에서도 이미 가진 밝은 힘을 잘 쓰고, 가까운 온기와 맑은 물을 충분히 받아야 편안하게 성장하는 사람입니다.',
     protagonist: {
       label: '그림 속의 나',
@@ -465,8 +464,7 @@ export function getSajuVisualProfile(data) {
     luckTitle: `${withParticle(ELEMENT_PLAIN_NAMES[priority.element], '과', '와')} ${ELEMENT_PLAIN_NAMES[support.element]}의 도움을 받는 ${coloredAnimal}`,
     title: `${environment.label}에서 ${pose.phrase} ${coloredAnimal}`,
     tags: [`#${dayImage[0].replaceAll(' ', '')}처럼`, `#${coloredAnimal.replaceAll(' ', '')}`, `#${environment.label.replaceAll(' ', '')}`, `#${yearImage[0].replaceAll(' ', '')}의힘`, `#${ELEMENT_PLAIN_NAMES[priority.element].replaceAll(' ', '')}`],
-    readingLabel: '그림으로 읽는 나의 사주',
-    overall: `당신은 ${environment.label}에 서 있는 ${coloredAnimal}입니다. ${dayImage[0]}처럼 자기 방식으로 자라려는 힘이 있고, ${pose.phrase} 모습으로 그 성향을 보여 줍니다. 지금은 ${withParticle(ELEMENT_PLAIN_NAMES[priority.element], '을', '를')} 먼저 챙기고, ${withParticle(ELEMENT_PLAIN_NAMES[support.element], '을', '를')} 함께 더할 때 훨씬 편안하게 힘을 쓸 수 있습니다.`,
+    overall: `당신은 ${environment.label}의 ${coloredAnimal}입니다. ${withParticle(ELEMENT_PLAIN_NAMES[priority.element], '을', '를')} 먼저 챙기고 ${withParticle(ELEMENT_PLAIN_NAMES[support.element], '을', '를')} 더해야 타고난 힘을 안정적으로 쓸 수 있습니다.`,
     scene: `${environment.label} 속에서 ${coloredAnimal}이 자기 자리를 지키고 있습니다. 주변의 빛과 자연이 주인공에게 닿는 모습으로 지금 필요한 힘을 보여 줍니다.`,
     protagonist: {
       label: '그림 속의 나',

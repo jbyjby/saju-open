@@ -15,10 +15,10 @@ let scrollRevealObserver = null
 let slideScrollHandler = null
 let activeSlideIndex = 0
 
-function slideMasterNote(message, label = '백운 선생의 설명') {
+function slideMasterNote(message, label = '') {
   return `<aside class="slide-master" data-slide-master>
     <img src="${import.meta.env.BASE_URL}fortune-master.jpg" alt="사주를 설명하는 백운 선생의 귀여운 일러스트" width="72" height="72" />
-    <div><b>${label}</b><p>${message}</p></div>
+    <div>${label ? `<b>${label}</b>` : ''}<p>${message}</p></div>
   </aside>`
 }
 
@@ -75,46 +75,38 @@ const fortuneAreaLabels = {
   career: '직업·일', wealth: '재물·계약', spouse: '배우자·연애', relationship: '관계·변화', wellbeing: '생활 리듬',
 }
 
-const fortuneAreaLeads = {
-  career: '일자리와 맡을 역할은 이렇게 보입니다.',
-  wealth: '돈의 흐름은 말이지요.',
-  spouse: '인연 쪽은 이렇게 보입니다.',
-  relationship: '사람과 환경의 변화도 살펴야 합니다.',
-  wellbeing: '몸과 마음의 속도는 이렇게 조절하세요.',
-}
-
 const masterReadingLeads = {
-  personality: '먼저 성정부터 찬찬히 보지요. 겉으로 보이는 모습과 속마음이 어떻게 다른지 함께 짚어야 제대로 알 수 있습니다.',
-  career: '자, 이번에는 일복과 직업 자리를 보겠습니다. 무슨 일을 할 때 강점이 살아나고, 어떤 자리에서 답답해지는지가 여기서 드러납니다.',
-  wealth: '돈복은 많이 버느냐만 보는 것이 아닙니다. 돈이 들어오는 길, 새는 자리, 끝내 손에 남기는 힘을 함께 보아야 하지요.',
-  spouse: '인연 자리는 만남만 따지면 안 됩니다. 어떤 사람에게 마음이 가는지, 함께 살 때 무엇이 부딪히는지도 보겠습니다.',
-  family: '가족운은 가까운 사이라 더 말하기 어려운 부분이 있지요. 오래 맡아 온 역할과 앞으로 조절할 책임을 나누어 보겠습니다.',
-  children: '자녀운은 아이의 수나 성별을 단정하는 자리가 아닙니다. 아이와 어떤 관계를 맺고, 무엇을 가르치며 함께 크는지를 보는 자리입니다.',
-  study: '배움의 복도 따로 있습니다. 머리가 좋다는 한마디보다 어떤 방식으로 익힐 때 실력이 붙는지를 정확히 보겠습니다.',
-  relationship: '사람복은 사람이 많다고 생기는 것이 아닙니다. 나를 살리는 관계와 기운을 빼는 관계를 가려내는 힘부터 보아야 합니다.',
-  wellbeing: '마지막으로 몸과 마음의 리듬을 보지요. 병을 단정하는 말이 아니라, 무리할 때 먼저 나타나는 신호와 회복 방식을 짚어드리겠습니다.',
+  personality: '겉모습과 속마음의 차이를 봅니다.',
+  career: '강점이 살아나는 일과 답답해지는 자리를 봅니다.',
+  wealth: '돈이 들어오는 길과 새는 자리를 봅니다.',
+  spouse: '끌리는 사람과 함께 살 때 부딪히는 지점을 봅니다.',
+  family: '오래 맡아 온 역할과 조절할 책임을 봅니다.',
+  children: '아이·후배와 맺는 관계와 가르치는 방식을 봅니다.',
+  study: '실력이 가장 빠르게 붙는 학습 방식을 봅니다.',
+  relationship: '나를 살리는 관계와 힘을 빼는 관계를 봅니다.',
+  wellbeing: '무리할 때 나타나는 신호와 회복 방식을 봅니다.',
 }
 
 function masterReadingView(key, reading) {
   return `<div class="master-reading" data-master-reading="${key}">
-    ${slideMasterNote(masterReadingLeads[key], '이번 장면은 이렇게 보세요')}
+    ${slideMasterNote(masterReadingLeads[key])}
     <p class="master-reading-body">${masterSpeak(reading.body)}</p>
-    <div class="master-verdict"><b>내가 딱 짚어드리면</b><ul>${reading.points.map(point => `<li>${masterSpeak(point)}</li>`).join('')}</ul></div>
+    <div class="master-verdict"><b>핵심</b><ul>${reading.points.map(point => `<li>${masterSpeak(point)}</li>`).join('')}</ul></div>
   </div>`
 }
 
 function periodMasterNote(kind, body) {
   const lead = kind === 'cycle'
-    ? '이 10년의 큰 줄기부터 짚어드리지요. 대운은 하루아침에 운명을 바꾸는 예언이 아니라, 오래 밀고 갈 방향과 맡게 될 역할을 보여줍니다.'
-    : '이 해에는 무엇을 보고 움직여야 하는지 말씀드리지요. 세운은 그해에 특히 크게 드러나는 선택과 사건의 자리를 보는 것입니다.'
+    ? '10년의 방향과 맡게 될 역할입니다.'
+    : '올해 크게 드러나는 선택과 변화입니다.'
   return `<div class="period-master-note slide-master" data-slide-master>
     <img src="${import.meta.env.BASE_URL}fortune-master.jpg" alt="대운과 세운을 설명하는 백운 선생의 귀여운 일러스트" width="68" height="68" />
-    <p><b>백운 선생의 풀이</b><span>${lead} ${masterSpeak(body)}</span></p>
+    <p><span>${lead} ${masterSpeak(body)}</span></p>
   </div>`
 }
 
 function fortuneAreaCards(areas) {
-  return Object.entries(areas).map(([key, body]) => `<article><h5>${fortuneAreaLabels[key]}</h5><p class="fortune-area-lead">${fortuneAreaLeads[key]}</p><p>${masterSpeak(body)}</p></article>`).join('')
+  return Object.entries(areas).map(([key, body]) => `<article><h5>${fortuneAreaLabels[key]}</h5><p>${masterSpeak(body)}</p></article>`).join('')
 }
 
 function fortuneEvidence(evidence) {
@@ -282,16 +274,7 @@ function luckHeroView(data, overall) {
     <div class="master-reading-column" data-testid="overall-reading" tabindex="0" aria-label="백운 선생이 설명하는 사주 핵심 판정">
       <div class="fortune-master-dialogue" data-slide-master data-testid="fortune-master">
         <img class="fortune-master-portrait" src="${import.meta.env.BASE_URL}fortune-master.jpg" alt="사주를 설명하는 역술인 할아버지의 귀여운 일러스트" />
-        <div class="fortune-opening">
-          <small>백운 선생의 첫마디</small>
-          <strong>에헴, 자리에 편히 앉으세요.</strong>
-          <span>사주를 찬찬히 짚어보았습니다.</span>
-        </div>
-      </div>
-      <div class="fortune-reading">
-        <p class="master-reading-label">백운 선생의 풀이</p>
-        <p class="hero-overall is-collapsed"><b><em>자, 이 그림부터 보시지요.</em>${profile?.readingLabel || '먼저 읽는 총운'}</b><span>${masterSpeak(profile?.overall || overall.body)}</span></p>
-        <button class="overall-toggle" type="button" aria-expanded="false">할아버지 설명 더 듣기</button>
+        <p class="hero-overall"><span>${profile?.overall || overall.body}</span></p>
       </div>
       <div class="strategy-chips" aria-label="보완 전략">
         <span><small>먼저 필요한 힘</small>${ELEMENT_PLAIN_NAMES[strategy.priority.element]}</span>
@@ -306,17 +289,16 @@ function visualStoryView(data) {
   if (!profile) return ''
   const symbols = [profile.protagonist, profile.environment, profile.existingStrength, profile.neededFunction, profile.support]
   return `<section class="visual-story" data-testid="visual-story" aria-labelledby="visual-story-title">
-    <header class="visually-hidden"><h2 id="visual-story-title">그림으로 읽는 나의 사주</h2></header>
+    <header class="visually-hidden"><h2 id="visual-story-title">사주 이미지 해설</h2></header>
     <div class="visual-story-grid">
       ${symbols.map((symbol, index) => `<article class="visual-story-card visual-story-${symbol.focus} result-slide" data-result-slide data-slide-title="그림 해설 ${index + 1} · ${symbol.label}">
         <figure>
           <canvas width="512" height="414" role="img" aria-label="${symbol.alt}" data-story-layer="${index}" data-layer-ready="false"></canvas>
         </figure>
         <div class="visual-story-copy">
-          ${slideMasterNote(`자, 그림의 ${index + 1}번째 장면입니다. ${symbol.label}부터 짚어드리지요.`, '그림으로 읽는 나의 사주')}
           <span>0${index + 1} · ${symbol.label}</span>
           <h3>${symbol.title}</h3>
-          <p>${symbol.body}</p>
+          ${slideMasterNote(symbol.body)}
           <p class="visual-cue">그림에서는 ${symbol.visualCue}</p>
           ${index === symbols.length - 1 ? `<div class="visual-flow"><span>그림 속 힘이 이어지는 순서</span><b>${profile.flow}</b></div>` : ''}
         </div>
@@ -335,7 +317,7 @@ function seasonalHarmonyView(harmony, strategy) {
       <h2 id="seasonal-harmony-title">먼저 채울 힘과 함께 챙길 힘</h2>
       <span>한꺼번에 모든 것을 바꾸지 않아도 됩니다. 먼저 필요한 힘부터 챙기고, 그다음 힘을 곁에 더하면 됩니다.</span>
     </header>
-    ${slideMasterNote('지금 가진 힘을 무조건 줄이거나 없는 힘을 전부 채우는 것이 아닙니다. 가장 먼저 필요한 힘과 곁에서 받쳐 줄 힘을 순서대로 보시지요.')}
+    ${slideMasterNote('먼저 필요한 힘을 채우고, 함께 필요한 힘을 더하세요.')}
     <div class="strategy-grid">
       ${strategyItem(strategy.priority, 'priority', '먼저 필요한 힘')}
       ${strategyItem(strategy.support, 'support', '함께 필요한 힘')}
@@ -358,7 +340,7 @@ function finalLuckImageView(data) {
   return `<section class="final-luck-image result-slide" data-result-slide data-slide-title="나만의 개운 이미지" data-testid="final-luck-image" aria-labelledby="final-luck-title">
     <div class="final-luck-copy">
       <p class="product-kicker">12 · ${profile.luckLabel}</p>
-      ${slideMasterNote('마지막에는 앞에서 짚은 균형을 한 장면으로 모았습니다. 그림이 어떤 힘을 가까이 두라고 말하는지 다시 확인해 보시지요.', '마지막으로 정리해 드리지요')}
+      ${slideMasterNote('가까이 둘 힘을 한 장면으로 정리했습니다.')}
       <h2 id="final-luck-title">${profile.luckTitle}</h2>
       <p>${profile.scene}</p>
       <button class="save-wallpaper" type="button" data-download-wallpaper disabled><span>휴대폰에 이미지 저장</span><b aria-hidden="true">↓</b></button>
@@ -646,18 +628,6 @@ function setupWallpaper(data) {
   })
 }
 
-function setupOverallToggle() {
-  const button = result.querySelector('.overall-toggle')
-  const copy = result.querySelector('.hero-overall')
-  if (!button || !copy) return
-  button.addEventListener('click', () => {
-    const expanded = button.getAttribute('aria-expanded') === 'true'
-    button.setAttribute('aria-expanded', String(!expanded))
-    button.textContent = expanded ? '할아버지 설명 더 듣기' : '할아버지 설명 접기'
-    copy.classList.toggle('is-collapsed', expanded)
-  })
-}
-
 function setupScrollReveals() {
   const cards = [...result.querySelectorAll('.visual-story-card')]
   if (!cards.length) return
@@ -776,7 +746,7 @@ function renderResult(data, timeUnknown) {
     ${visualStoryView(data)}
     <section class="pillars-slide result-slide" data-result-slide data-slide-title="네 기둥 한눈에 보기">
       <div class="compact-section-head"><p>이미지를 고른 명식</p><h2>네 기둥 한눈에 보기</h2></div>
-      ${slideMasterNote('이 네 기둥은 따로 떨어진 표가 아닙니다. 태어난 계절과 나를 나타내는 글자, 바깥에서 들어오는 힘이 어떻게 맞물리는지 한눈에 보시지요.')}
+      ${slideMasterNote('네 기둥이 서로 주고받는 힘을 확인하세요.')}
       <div class="pillars" data-testid="pillars">${pillars}</div>
     </section>
     ${seasonalHarmonyView(data.seasonalHarmony, data.balanceStrategy)}
@@ -790,7 +760,7 @@ function renderResult(data, timeUnknown) {
     </section>
     <section class="reading-basis-slide result-slide" data-result-slide data-slide-title="오행과 일간의 근거">
       <div class="reading-basis"><p>왜 이렇게 풀이했는지 살펴봅니다</p><h2>오행과 일간</h2></div>
-      ${slideMasterNote('앞의 풀이는 느낌으로 한 말이 아닙니다. 나를 나타내는 글자와 다섯 힘의 분포, 글자 사이의 관계를 근거로 삼았으니 여기서 확인해 보세요.')}
+      ${slideMasterNote('판정에 사용한 글자와 오행 분포입니다.')}
       <div class="reading-grid">
       <article class="reading-card day-master">
         <p>나를 나타내는 일간</p>
@@ -840,7 +810,6 @@ function renderResult(data, timeUnknown) {
   setupWallpaper(data)
   setupLayeredCanvases(data)
   setupStoryCanvases(data)
-  setupOverallToggle()
   setupScrollReveals()
   setupSlideNavigation()
 }
