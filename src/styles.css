@@ -145,32 +145,31 @@ legend { margin-bottom: 9px; color: var(--muted); font-size: 12px; font-weight: 
 .image-badge { position: absolute; z-index: 1; left: 24px; right: 24px; bottom: 24px; padding: 15px 17px; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-radius: 17px; background: rgba(20, 21, 18, .7); backdrop-filter: blur(14px); }
 .image-badge span { color: #d5d7ce; font-size: 11px; }
 .image-badge b { font-size: 13px; }
-.luck-hero-copy { min-width: 0; min-height: 0; max-height: 100%; padding: clamp(24px, 2.6vw, 38px); align-self: center; overflow-y: auto; scrollbar-width: thin; }
-.product-kicker { margin: 0 0 11px; color: var(--lime); font-size: 11px; font-weight: 800; letter-spacing: .07em; }
-.master-visual-composition { position: relative; min-width: 0; min-height: 0; height: 100%; overflow: hidden; background: radial-gradient(circle at 72% 28%, #4a4d45 0, #2d2f2a 42%, #1e201c 100%); }
-.master-visual-stage { position: absolute; inset: 18px 18px 18px 58px; overflow: visible; }
-.fortune-picture-bubble { position: absolute; z-index: 2; top: 0; right: 0; width: auto; height: 100%; aspect-ratio: 9 / 16; margin: 0; overflow: visible; border: 6px solid #f8f4e9; border-radius: 34px 34px 34px 12px; background: #dfe7e7; box-shadow: 0 26px 54px rgba(0,0,0,.34); }
-.fortune-picture-bubble::before { content: ''; position: absolute; z-index: 4; left: -25px; bottom: 58px; width: 31px; height: 34px; background: #f8f4e9; clip-path: polygon(100% 0, 100% 100%, 0 82%); }
-.fortune-picture-bubble::after { border-radius: 27px 27px 27px 7px; }
-.fortune-picture-bubble .layered-wallpaper, .fortune-picture-bubble .layered-fallback { border-radius: 27px 27px 27px 7px; }
-.fortune-master-anchor { position: absolute; z-index: 5; left: 14px; bottom: 14px; width: 190px; height: 204px; }
-.fortune-master-portrait { width: 100%; height: 100%; display: block; object-fit: cover; object-position: center 18%; border: 4px solid #f8f4e9; border-radius: 46px 46px 31px 31px; background: #ead7b5; box-shadow: 0 18px 38px rgba(0,0,0,.38); }
-.fortune-master-name { position: absolute; z-index: 2; left: 43px; bottom: -7px; padding: 5px 11px; border-radius: 999px; background: var(--lime); color: #1d1f1a; font-size: 9px; font-weight: 850; letter-spacing: .03em; }
-.fortune-opening { padding-bottom: 15px; border-bottom: 1px solid #3d4038; }
+.product-kicker { margin: 0; color: var(--lime); font-size: 11px; font-weight: 800; letter-spacing: .07em; }
+.natal-card-column { min-width: 0; min-height: 0; padding: 22px 28px 24px; display: grid; grid-template-rows: auto minmax(0, 390px) auto; gap: 11px; align-content: center; overflow: hidden; background: radial-gradient(circle at 64% 25%, #42463e 0, #292b27 44%, #20221e 100%); }
+.natal-card-visual { width: auto; height: 100%; aspect-ratio: 9 / 16; justify-self: center; border: 5px solid #f8f4e9; border-radius: 27px; box-shadow: 0 22px 46px rgba(0,0,0,.34); }
+.natal-card-visual::after, .natal-card-visual .layered-wallpaper, .natal-card-visual .layered-fallback { border-radius: 22px; }
+.natal-card-summary { min-width: 0; }
+.natal-card-summary h2 { margin: 0; color: #fff; font-size: clamp(27px, 2.65vw, 36px); font-weight: 800; line-height: 1.08; letter-spacing: -.05em; text-wrap: balance; overflow-wrap: anywhere; }
+.visual-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 11px; }
+.visual-tags span { padding: 6px 9px; border: 1px solid #51544c; border-radius: 999px; color: #d9dbd3; font-size: 10px; font-weight: 700; }
+.natal-card-summary .save-wallpaper { margin-top: 13px; }
+.master-reading-column { min-width: 0; min-height: 0; max-height: 100%; padding: clamp(28px, 3vw, 42px); align-self: stretch; overflow-y: auto; border-left: 1px solid #30322d; background: #181a17; scrollbar-width: thin; }
+.fortune-master-dialogue { min-width: 0; display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 20px; align-items: center; padding-bottom: 22px; border-bottom: 1px solid #3d4038; }
+.fortune-master-portrait { width: 116px; height: 130px; display: block; object-fit: cover; object-position: center 18%; border: 3px solid #f8f4e9; border-radius: 32px 32px 23px 23px; background: #ead7b5; box-shadow: 0 15px 32px rgba(0,0,0,.32); }
+.fortune-opening { min-width: 0; }
 .fortune-opening small { display: block; color: var(--lime); font-size: 9px; font-weight: 800; letter-spacing: .08em; }
-.fortune-opening strong { display: block; margin-top: 3px; color: #fff; font-size: 15px; line-height: 1.35; }
-.fortune-opening span { display: block; margin-top: 2px; color: #bfc2b8; font-size: 11px; }
-.fortune-reading { min-width: 0; margin-top: 15px; }
-.fortune-reading > h2 { margin: 0; font-size: clamp(32px, 3.7vw, 48px); font-weight: 800; line-height: 1.06; letter-spacing: -.055em; text-wrap: balance; overflow-wrap: anywhere; }
-.visual-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 13px; }
-.visual-tags span { padding: 7px 10px; border: 1px solid #464840; border-radius: 999px; color: #d9dbd3; font-size: 11px; font-weight: 700; }
-.hero-overall { margin: 14px 0 0; color: #c7c9c1; font-size: 13px; line-height: 1.65; overflow-wrap: anywhere; }
-.hero-overall b { display: block; margin-bottom: 8px; color: #fff; font-size: 12px; }
-.hero-overall b em { display: block; margin-bottom: 2px; color: var(--lime); font-size: 10px; font-style: normal; font-weight: 800; }
-.hero-overall.is-collapsed span { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 4; }
-.overall-toggle { min-height: 42px; margin-top: 4px; padding: 0; display: block; border: 0; background: transparent; color: var(--lime); cursor: pointer; font-size: 12px; font-weight: 750; }
-.strategy-chips { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 12px; }
-.strategy-chips span { min-width: 130px; padding: 10px 14px; border: 1px solid #43453e; border-radius: 16px; background: #282a25; font-size: 14px; font-weight: 750; }
+.fortune-opening strong { display: block; margin-top: 5px; color: #fff; font-size: 18px; line-height: 1.35; }
+.fortune-opening span { display: block; margin-top: 4px; color: #bfc2b8; font-size: 12px; }
+.fortune-reading { min-width: 0; margin-top: 21px; }
+.master-reading-label { margin: 0 0 10px; color: var(--lime); font-size: 10px; font-weight: 800; letter-spacing: .08em; }
+.hero-overall { margin: 0; color: #c7c9c1; font-size: 13px; line-height: 1.72; overflow-wrap: anywhere; }
+.hero-overall b { display: block; margin-bottom: 10px; color: #fff; font-size: 13px; }
+.hero-overall b em { display: block; margin-bottom: 3px; color: var(--lime); font-size: 10px; font-style: normal; font-weight: 800; }
+.hero-overall.is-collapsed span { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 7; }
+.overall-toggle { min-height: 42px; margin-top: 5px; padding: 0; display: block; border: 0; background: transparent; color: var(--lime); cursor: pointer; font-size: 12px; font-weight: 750; }
+.strategy-chips { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 14px; }
+.strategy-chips span { min-width: 140px; padding: 11px 14px; border: 1px solid #43453e; border-radius: 16px; background: #282a25; font-size: 14px; font-weight: 750; }
 .strategy-chips small { display: block; margin-bottom: 2px; color: #9ea198; font-size: 10px; font-weight: 650; }
 
 .hero-reason { margin-top: 26px; padding-top: 22px; border-top: 1px solid #3d3f39; }
@@ -481,10 +480,8 @@ footer p { max-width: 740px; margin: 0; }
   .intro-copy { max-width: 680px; }
   .intro-gallery { min-height: 430px; max-width: 650px; width: 100%; margin: auto; }
   .luck-hero { height: auto; min-height: 0; grid-template-columns: 1fr; border-radius: 27px; }
-  .master-visual-composition { width: 100%; height: min(620px, calc(100svh - 104px)); min-height: 560px; }
-  .master-visual-stage { inset: 20px 28px 20px 58px; }
-  .fortune-picture-bubble { top: 0; right: auto; left: 140px; width: auto; height: 100%; aspect-ratio: 9 / 16; }
-  .luck-hero-copy { max-height: none; padding: 38px; overflow-y: visible; }
+  .natal-card-column { min-height: 620px; }
+  .master-reading-column { max-height: none; padding: 38px; overflow-y: visible; border-top: 1px solid #30322d; border-left: 0; }
   .strategy-head, .interpretation-head, .luck-explorer-head { grid-template-columns: 1fr; }
   .strategy-head > p, .interpretation-head > p:first-child, .luck-explorer-head > p { grid-column: auto; }
   .strategy-head > span { margin-top: 8px; }
@@ -511,18 +508,16 @@ footer p { max-width: 740px; margin: 0; }
   .visual-story-copy, .visual-story-card:first-child .visual-story-copy { padding: 22px; }
   .result-head { display: block; padding: 18px 3px; }.result-head h2 { margin-bottom: 10px; }.result-meta { justify-content: flex-start; }
   .luck-hero { height: auto; min-height: 0; grid-template-columns: 1fr; border-radius: 27px; }
-  .master-visual-composition { width: 100%; height: auto; min-height: 0; aspect-ratio: 4 / 5; }
-  .master-visual-stage { inset: 14px 12px 14px 70px; }
-  .fortune-picture-bubble { top: 0; right: 0; left: auto; width: auto; height: 100%; aspect-ratio: 9 / 16; }
-  .fortune-master-anchor { left: 14px; bottom: 14px; width: 120px; height: 136px; }
-  .fortune-master-name { left: 24px; bottom: -7px; }
-  .luck-hero-copy { padding: 30px 23px 27px; }
+  .natal-card-column { min-height: 0; padding: 25px 22px 28px; grid-template-rows: auto 390px auto; }
+  .natal-card-summary h2 { font-size: clamp(30px, 9vw, 42px); }
+  .master-reading-column { padding: 30px 23px 27px; }
+  .fortune-master-dialogue { grid-template-columns: 92px minmax(0, 1fr); gap: 15px; padding-bottom: 19px; }
+  .fortune-master-portrait { width: 92px; height: 104px; border-radius: 27px 27px 19px 19px; }
   .fortune-opening strong { font-size: 14px; }
-  .fortune-reading > h2 { font-size: clamp(35px, 10vw, 48px); }
   .hero-overall { font-size: 14px; }
-  .hero-overall.is-collapsed span { -webkit-line-clamp: 5; }
+  .hero-overall.is-collapsed span { -webkit-line-clamp: 7; }
   .overall-toggle { min-height: 44px; margin-top: 6px; }
-  .save-wallpaper { position: sticky; bottom: max(82px, calc(env(safe-area-inset-bottom) + 72px)); z-index: 4; box-shadow: 0 10px 30px rgba(0,0,0,.28); }
+  .save-wallpaper { position: static; box-shadow: 0 10px 30px rgba(0,0,0,.28); }
   .visual-story { padding: 27px 20px; border-radius: 25px; }
   .visual-story > header { grid-template-columns: 1fr; }
   .visual-story > header p { grid-column: auto; }
