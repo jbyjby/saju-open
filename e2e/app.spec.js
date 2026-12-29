@@ -15,119 +15,40 @@ async function jpegSize(path) {
   throw new Error('JPEG dimensions not found')
 }
 
-test('홈 화면은 동물과 포즈가 달라지는 귀여운 배경화면 3종을 합성한다', async ({ page }) => {
+async function birth(page, date = '19900101', hour = '12', minute = '00') {
+  await page.fill('#birth', date)
+  await page.fill('#hour', hour)
+  await page.fill('#minute', minute)
+}
+
+test('계절 카드 전환과 입력 화면', async ({ page }) => {
   await page.goto('/')
-  const canvases = page.locator('.intro-gallery canvas[data-home-wallpaper]')
-  await expect(canvases).toHaveCount(3)
-  await expect.poll(async () => canvases.evaluateAll((items) => items.every((canvas) => canvas.dataset.layerReady === 'true'))).toBe(true)
-  const choices = await canvases.evaluateAll((items) => items.map((canvas) => `${canvas.dataset.homeAnimal}-${canvas.dataset.homePose}`))
-  expect(new Set(choices).size).toBe(3)
-  const animals = await canvases.evaluateAll((items) => items.map((canvas) => canvas.dataset.homeAnimal))
-  expect(new Set(animals).size).toBe(3)
-  const facings = await canvases.evaluateAll((items) => items.map((canvas) => canvas.dataset.homeFacing))
-  expect(new Set(facings)).toEqual(new Set(['right', 'front', 'left']))
+  await expect(page.locator('.print img')).toHaveCount(3, { timeout: 1500 })
+  expect(await page.locator('.sai img').evaluateAll(images => images.every(img => img.naturalWidth > 0))).toBe(true)
+  await expect(page.locator('.front')).toContainText('겨울')
+  await page.click('#next')
+  await expect(page.locator('.front')).toContainText('토끼')
+  await page.click('#prev')
+  await page.click('#prev')
+  await expect(page.locator('.front')).toContainText('호랑이')
+  await expect(page.locator('.cta')).toBeInViewport()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 })
 
-test('홈 카드 속 동물만 배경과 분리되어 조금씩 움직인다', async ({ page }) => {
+test('날짜 검증과 음력 윤달 및 시간 모름', async ({ page }) => {
   await page.goto('/')
-  const cards = page.locator('[data-home-card]')
-  const animals = page.locator('img[data-home-animal]')
-  const motionLayers = page.locator('[data-home-animal-motion]')
-  await expect(cards).toHaveCount(3)
-  await expect(animals).toHaveCount(3)
-  await expect(motionLayers).toHaveCount(3)
-  await expect.poll(async () => animals.evaluateAll(items => items.every(image => image.complete && image.naturalWidth > 0))).toBe(true)
-  expect(await motionLayers.evaluateAll(items => items.every(layer => getComputedStyle(layer).animationName !== 'none'))).toBe(true)
-
-  const cardsBefore = await cards.evaluateAll(items => items.map(card => card.getBoundingClientRect().toJSON()))
-  const motionSamples = []
-  for (let index = 0; index < 9; index += 1) {
-    motionSamples.push(await motionLayers.evaluateAll(items => items.map(layer => {
-      const box = layer.getBoundingClientRect()
-      return { left: box.left, top: box.top }
-    })))
-    await page.waitForTimeout(250)
-  }
-  const displacement = motionSamples[0].map((_, animalIndex) => {
-    const left = motionSamples.map(sample => sample[animalIndex].left)
-    const top = motionSamples.map(sample => sample[animalIndex].top)
-    return (Math.max(...left) - Math.min(...left)) + (Math.max(...top) - Math.min(...top))
-  })
-  const cardsAfter = await cards.evaluateAll(items => items.map(card => card.getBoundingClientRect().toJSON()))
-
-  expect(cardsAfter).toEqual(cardsBefore)
-  expect(displacement.every(distance => distance >= 14)).toBe(true)
-})
-
-test('데스크톱에서 세 홈 카드는 부드럽고 서로 다른 방향으로 입체 회전한다', async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name === 'mobile', '마우스 hover 전용 효과')
-  await page.goto('/')
-  const cards = page.locator('[data-home-card]')
-  const transforms = []
-  for (let index = 0; index < 3; index += 1) {
-    const card = cards.nth(index)
-    const before = await card.boundingBox()
-    await card.hover()
-    await page.waitForTimeout(850)
-    const after = await card.boundingBox()
-    const style = await card.evaluate(element => ({
-      transform: getComputedStyle(element).transform,
-      transitionDuration: getComputedStyle(element).transitionDuration,
-      zIndex: getComputedStyle(element).zIndex,
-      shineOpacity: getComputedStyle(element, '::after').opacity,
-    }))
-    transforms.push(style.transform)
-    expect(style.transform).toContain('matrix3d')
-    expect(Number.parseFloat(style.transitionDuration)).toBeGreaterThanOrEqual(.7)
-    expect(Number(style.zIndex)).toBeGreaterThanOrEqual(5)
-    expect(Number(style.shineOpacity)).toBeGreaterThan(0)
-    expect(after.y).toBeLessThan(before.y - 4)
-  }
-  expect(new Set(transforms).size).toBe(3)
-})
-
-test('홈 카드 동물은 원래의 오행 색조를 유지한다', async ({ page }) => {
-  await page.goto('/')
-  const tints = page.locator('[data-home-animal-tint]')
-  await expect(tints).toHaveCount(3)
-  expect(await tints.evaluateAll(items => items.every(layer => {
-    const style = getComputedStyle(layer)
-    const image = layer.previousElementSibling
-    return style.backgroundColor !== 'rgba(0, 0, 0, 0)'
-      && style.maskImage.includes(image.src)
-      && Number(style.opacity) > 0
-  }))).toBe(true)
-})
-
-test('홈 레이어를 불러오지 못해도 빈 카드 대신 대체 화면을 그린다', async ({ page }) => {
-  await page.route('**/generic-layers/environments/**', route => route.abort())
-  await page.goto('/')
-  const canvases = page.locator('.intro-gallery canvas[data-home-wallpaper]')
-  await expect.poll(async () => canvases.evaluateAll((items) => items.map((canvas) => canvas.dataset.layerReady))).toEqual(['error', 'error', 'error'])
-  await expect(page.locator('[data-home-card]').first()).toHaveAttribute('aria-label', '행운 배경화면을 불러오지 못했습니다')
-})
-
-test('홈 동물 레이어를 불러오지 못해도 카드 전체를 대체 화면으로 바꾼다', async ({ page }) => {
-  await page.route('**/generic-layers/protagonists/**', route => route.abort())
-  await page.goto('/')
-  const canvases = page.locator('.intro-gallery canvas[data-home-wallpaper]')
-  await expect.poll(async () => canvases.evaluateAll(items => items.map(canvas => canvas.dataset.layerReady))).toEqual(['error', 'error', 'error'])
-  await expect(page.locator('[data-home-card]').first()).toHaveAttribute('aria-label', '행운 배경화면을 불러오지 못했습니다')
-  expect(await page.locator('img[data-home-animal]').evaluateAll(items => items.every(image => image.hidden))).toBe(true)
-})
-
-test('움직임 줄이기에서는 홈 카드 동물 애니메이션을 완전히 멈춘다', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/')
-  const animals = page.locator('img[data-home-animal]')
-  const motionLayers = page.locator('[data-home-animal-motion]')
-  await expect(animals).toHaveCount(3)
-  await expect(motionLayers).toHaveCount(3)
-  await expect.poll(async () => animals.evaluateAll(items => items.every(image => image.complete && image.naturalWidth > 0))).toBe(true)
-  expect(await motionLayers.evaluateAll(items => items.every(layer => {
-    const style = getComputedStyle(layer)
-    return style.animationName === 'none' && style.transform === 'none'
-  }))).toBe(true)
+  await birth(page, '19900230')
+  await page.click('.cta')
+  await expect(page.locator('#form-error')).not.toBeEmpty()
+  await page.selectOption('#cal', 'lunar')
+  await page.check('#leapInput')
+  await page.selectOption('#cal', 'solar')
+  await expect(page.locator('#leap-option')).toBeHidden()
+  await page.fill('#birth', '19900101')
+  await page.check('#unknown-time')
+  await expect(page.locator('#hour')).toBeDisabled()
+  await page.click('.cta')
+  await expect(page.locator('#result')).toBeVisible()
 })
 
 test('홈 화면에서는 계산 기준과 출처 섹션과 메뉴를 보여 주지 않는다', async ({ page }) => {
@@ -139,7 +60,8 @@ test('홈 화면에서는 계산 기준과 출처 섹션과 메뉴를 보여 주
 
 test('첫 결과는 왼쪽 사주 요약과 오른쪽 백운 선생 풀이를 분리한다', async ({ page }, testInfo) => {
   await page.goto('/')
-  await page.getByRole('button', { name: '내 대박 배경화면 받기' }).click()
+  await birth(page)
+  await page.getByRole('button', { name: '내 사주 보기' }).click()
   const left = page.locator('.natal-card-column')
   const right = page.locator('.master-reading-column')
   const portrait = right.getByRole('img', { name: '사주를 설명하는 역술인 할아버지의 귀여운 일러스트' })
@@ -166,7 +88,8 @@ test('첫 결과는 왼쪽 사주 요약과 오른쪽 백운 선생 풀이를 �
 test('태블릿 폭에서는 두 영역이 순서대로 쌓이고 가로로 잘리지 않는다', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name === 'mobile', '태블릿 가로폭 검증은 데스크톱 브라우저에서 수행')
   await page.goto('/')
-  await page.getByRole('button', { name: '내 대박 배경화면 받기' }).click()
+  await birth(page)
+  await page.getByRole('button', { name: '내 사주 보기' }).click()
   for (const width of [900, 800, 701]) {
     await page.setViewportSize({ width, height: 720 })
     const geometry = await page.locator('[data-testid="luck-hero"]').evaluate(hero => {
@@ -194,14 +117,10 @@ test('태블릿 폭에서는 두 영역이 순서대로 쌓이고 가로로 잘�
 
 test('생년월일을 입력하면 사주와 근거가 표시된다', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByRole('heading', { name: '휴대폰에 저장해 두는 나만의 대박 배경화면' })).toBeVisible()
-  await page.getByLabel('태어난 해').fill('1986')
-  await page.getByLabel('태어난 달').selectOption('5')
-  await page.getByLabel('태어난 날').selectOption('29')
-  await page.getByLabel('태어난 시', { exact: true }).selectOption('0')
-  await page.getByLabel('태어난 분').selectOption('32')
+  await expect(page.getByRole('heading', { name: '내 사주에 어떤 동물이 살까?' })).toBeVisible()
+  await birth(page, '19860529', '0', '32')
   await page.getByRole('radio', { name: '남성' }).check()
-  await page.getByRole('button', { name: '내 대박 배경화면 받기' }).click()
+  await page.getByRole('button', { name: '내 사주 보기' }).click()
   const master = page.getByTestId('fortune-master')
   await expect(master).toBeVisible()
   const masterImage = master.getByRole('img', { name: '사주를 설명하는 역술인 할아버지' })
@@ -295,13 +214,9 @@ test('데스크톱 첫 결과는 고정 헤더 아래 한 화면 안에 들어�
   test.skip((page.viewportSize()?.width || 0) < 1000, '데스크톱 전용 화면 밀도 검증')
   await page.setViewportSize({ width: 1366, height: 768 })
   await page.goto('/')
-  await page.getByLabel('태어난 해').fill('1987')
-  await page.getByLabel('태어난 달').selectOption('1')
-  await page.getByLabel('태어난 날').selectOption('25')
-  await page.getByLabel('태어난 시', { exact: true }).selectOption('18')
-  await page.getByLabel('태어난 분').selectOption('30')
+  await birth(page, '19870125', '18', '30')
   await page.getByRole('radio', { name: '남성' }).check()
-  await page.getByRole('button', { name: '내 대박 배경화면 받기' }).click()
+  await page.getByRole('button', { name: '내 사주 보기' }).click()
 
   const hero = page.getByTestId('luck-hero')
   const expectHeroFits = async () => {
@@ -329,13 +244,9 @@ test('결과는 세로 스크롤과 이전·다음 슬라이드 이동을 함께
   test.skip((page.viewportSize()?.width || 0) < 1000, '데스크톱 슬라이드 화면 검증')
   await page.setViewportSize({ width: 1280, height: 720 })
   await page.goto('/')
-  await page.getByLabel('태어난 해').fill('1987')
-  await page.getByLabel('태어난 달').selectOption('1')
-  await page.getByLabel('태어난 날').selectOption('25')
-  await page.getByLabel('태어난 시', { exact: true }).selectOption('18')
-  await page.getByLabel('태어난 분').selectOption('30')
+  await birth(page, '19870125', '18', '30')
   await page.getByRole('radio', { name: '남성' }).check()
-  await page.getByRole('button', { name: '내 대박 배경화면 받기' }).click()
+  await page.getByRole('button', { name: '내 사주 보기' }).click()
 
   const slides = page.locator('[data-result-slide]')
   await expect(slides).toHaveCount(21)
@@ -395,13 +306,9 @@ test('결과는 세로 스크롤과 이전·다음 슬라이드 이동을 함께
 
 test('예시 명식은 개인 물상 이미지와 쉬운 명리 설명을 보여 준다', async ({ page }) => {
   await page.goto('/')
-  await page.getByLabel('태어난 해').fill('1987')
-  await page.getByLabel('태어난 달').selectOption('1')
-  await page.getByLabel('태어난 날').selectOption('25')
-  await page.getByLabel('태어난 시', { exact: true }).selectOption('18')
-  await page.getByLabel('태어난 분').selectOption('30')
+  await birth(page, '19870125', '18', '30')
   await page.getByRole('radio', { name: '남성' }).check()
-  await page.getByRole('button', { name: '내 대박 배경화면 받기' }).click()
+  await page.getByRole('button', { name: '내 사주 보기' }).click()
 
   await expect(page.getByTestId('pillars')).toContainText('丙寅')
   await expect(page.getByTestId('pillars')).toContainText('辛丑')
@@ -487,13 +394,9 @@ test('예시 명식은 개인 물상 이미지와 쉬운 명리 설명을 보여
 
 test('2026년 계미일 명식은 금 우선·수 보조 이미지를 보여 준다', async ({ page }) => {
   await page.goto('/')
-  await page.getByLabel('태어난 해').fill('2026')
-  await page.getByLabel('태어난 달').selectOption('11')
-  await page.getByLabel('태어난 날').selectOption('5')
-  await page.getByLabel('태어난 시', { exact: true }).selectOption('18')
-  await page.getByLabel('태어난 분').selectOption('55')
+  await birth(page, '20261105', '18', '55')
   await page.getByRole('radio', { name: '여성' }).check()
-  await page.getByRole('button', { name: '내 대박 배경화면 받기' }).click()
+  await page.getByRole('button', { name: '내 사주 보기' }).click()
   const hero = page.getByTestId('luck-hero')
   await expect(hero).toContainText('먼저 필요한 힘분명하게 정리하는 금속')
   await expect(hero).toContainText('함께 필요한 힘차분하게 흐르는 물')
@@ -512,10 +415,8 @@ test('2026년 계미일 명식은 금 우선·수 보조 이미지를 보여 준
 
 test('사주 이미지의 빛이 실제 SVG 경로를 따라 움직인다', async ({ page }) => {
   await page.goto('/')
-  await page.getByLabel('태어난 해').fill('1990')
-  await page.getByLabel('태어난 달').selectOption('1')
-  await page.getByLabel('태어난 날').selectOption('1')
-  await page.getByRole('button', { name: '내 대박 배경화면 받기' }).click()
+  await birth(page, '19900101', '12', '00')
+  await page.getByRole('button', { name: '내 사주 보기' }).click()
 
   const motionScenes = page.locator('svg[data-scene-motion]')
   await expect(motionScenes).toHaveCount(2)
@@ -531,10 +432,8 @@ test('사주 이미지의 빛이 실제 SVG 경로를 따라 움직인다', asyn
 
 test('그림 해설 카드는 스크롤 위치에 맞춰 차례로 나타난다', async ({ page }) => {
   await page.goto('/')
-  await page.getByLabel('태어난 해').fill('1990')
-  await page.getByLabel('태어난 달').selectOption('1')
-  await page.getByLabel('태어난 날').selectOption('1')
-  await page.getByRole('button', { name: '내 대박 배경화면 받기' }).click()
+  await birth(page, '19900101', '12', '00')
+  await page.getByRole('button', { name: '내 사주 보기' }).click()
 
   const cards = page.locator('.visual-story-card')
   await expect(cards).toHaveCount(5)
@@ -556,10 +455,10 @@ test('다시 계산하면 이전 카드 관찰자를 해제한다', async ({ pag
     }
   })
   await page.goto('/')
-  await page.getByLabel('태어난 해').fill('1990')
-  await page.getByRole('button', { name: '내 대박 배경화면 받기' }).click()
+  await birth(page, '19900101', '12', '00')
+  await page.getByRole('button', { name: '내 사주 보기' }).click()
   await expect(page.locator('.visual-story-card')).toHaveCount(5)
-  await page.getByLabel('태어난 해').fill('1991')
+  await birth(page, '19910101', '12', '00')
   await page.locator('#birth-form').evaluate(form => form.requestSubmit())
   await expect(page.locator('.visual-story-card')).toHaveCount(5)
   expect(await page.evaluate(() => window.__observerDisconnects)).toBeGreaterThan(0)
@@ -568,10 +467,8 @@ test('다시 계산하면 이전 카드 관찰자를 해제한다', async ({ pag
 test('움직임 줄이기를 선택하면 경로의 움직이는 빛을 숨긴다', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
-  await page.getByLabel('태어난 해').fill('1990')
-  await page.getByLabel('태어난 달').selectOption('1')
-  await page.getByLabel('태어난 날').selectOption('1')
-  await page.getByRole('button', { name: '내 대박 배경화면 받기' }).click()
+  await birth(page, '19900101', '12', '00')
+  await page.getByRole('button', { name: '내 사주 보기' }).click()
 
   await expect(page.locator('.motion-orb')).toHaveCount(6)
   expect(await page.locator('.motion-orb').evaluateAll(orbs => orbs.every(orb => getComputedStyle(orb).display === 'none'))).toBe(true)
@@ -581,6 +478,6 @@ test('움직임 줄이기를 선택하면 경로의 움직이는 빛을 숨긴�
 test('필수 동의 없이 계산하지 않는다', async ({ page }) => {
   await page.goto('/')
   await page.getByLabel('개인정보 처리 안내에 동의').uncheck()
-  await page.getByRole('button', { name: '내 대박 배경화면 받기' }).click()
+  await page.getByRole('button', { name: '내 사주 보기' }).click()
   await expect(page.getByRole('alert')).toContainText('동의')
 })

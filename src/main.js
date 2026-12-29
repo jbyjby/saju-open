@@ -1,14 +1,9 @@
 import { calculateSaju, ELEMENTS, ELEMENT_PLAIN_NAMES, getLuckImageGuidance, getSajuVisualProfile, withParticle } from './saju.js'
-import { pickHomeGallery } from './home-gallery.js'
 import { masterSpeak } from './persona-copy.js'
 
 const form = document.querySelector('#birth-form')
 const result = document.querySelector('#result')
 const errorBox = document.querySelector('#form-error')
-const monthSelect = document.querySelector('#month')
-const daySelect = document.querySelector('#day')
-const hourSelect = document.querySelector('#hour')
-const minuteSelect = document.querySelector('#minute')
 const unknownTime = document.querySelector('#unknown-time')
 const leapOption = document.querySelector('#leap-option')
 let scrollRevealObserver = null
@@ -22,38 +17,17 @@ function slideMasterNote(message, label = '') {
   </aside>`
 }
 
-function options(select, from, to, selected, pad = false) {
-  select.innerHTML = Array.from({ length: to - from + 1 }, (_, index) => {
-    const value = index + from
-    return `<option value="${value}" ${value === selected ? 'selected' : ''}>${pad ? String(value).padStart(2, '0') : value}</option>`
-  }).join('')
-}
-
-options(monthSelect, 1, 12, 1)
-options(daySelect, 1, 31, 1)
-options(hourSelect, 0, 23, 12, true)
-options(minuteSelect, 0, 59, 0, true)
-
-function syncDays() {
-  const year = Number(form.year.value)
-  const month = Number(monthSelect.value)
-  const previous = Number(daySelect.value) || 1
-  const calendar = new FormData(form).get('calendar')
-  const max = calendar === 'lunar' ? 30 : new Date(Date.UTC(year, month, 0)).getUTCDate()
-  options(daySelect, 1, max, Math.min(previous, max))
-}
-
-form.year.addEventListener('input', syncDays)
-monthSelect.addEventListener('change', syncDays)
-form.addEventListener('change', event => {
-  if (event.target.name === 'calendar') {
-    leapOption.hidden = event.target.value !== 'lunar'
-    syncDays()
-  }
+const birth = document.querySelector('#birth')
+birth.addEventListener('input', () => {
+  const digits = birth.value.replace(/\D/g, '').slice(0, 8)
+  birth.value = [digits.slice(0, 4), digits.slice(4, 6), digits.slice(6)].filter(Boolean).join('. ')
+})
+form.calendar.addEventListener('change', () => {
+  leapOption.hidden = form.calendar.value !== 'lunar'
+  if (leapOption.hidden) form.isLeapMonth.checked = false
 })
 unknownTime.addEventListener('change', () => {
-  hourSelect.disabled = unknownTime.checked
-  minuteSelect.disabled = unknownTime.checked
+  form.hour.disabled = form.minute.disabled = unknownTime.checked
 })
 
 function elementLabel(key) {
@@ -489,63 +463,21 @@ async function setupStoryCanvases(data) {
   }
 }
 
-async function setupHomeGallery() {
-  const canvases = [...document.querySelectorAll('[data-home-wallpaper]')]
-  const choices = pickHomeGallery()
-  await Promise.all(canvases.map(async (canvas, index) => {
-    const choice = choices[index]
-    const card = canvas.closest('[data-home-card]')
-    const motionLayer = card?.querySelector('[data-home-animal-motion]')
-    const animal = card?.querySelector('[data-home-animal]')
-    const tintLayer = card?.querySelector('[data-home-animal-tint]')
-    canvas.dataset.homeAnimal = choice.animal
-    canvas.dataset.homePose = choice.pose
-    canvas.dataset.homeFacing = choice.facing
-    canvas.dataset.layerReady = 'false'
-    card?.setAttribute('aria-label', choice.alt)
-    if (card) card.dataset.homePose = choice.pose
-    let animalReady = Promise.resolve(true)
-    if (animal) {
-      const animalUrl = new URL(`./luck-images/generic-layers/${choice.layers[2]}`, document.baseURI).href
-      animal.dataset.homeAnimal = choice.animal
-      animal.dataset.homePose = choice.pose
-      if (motionLayer) motionLayer.dataset.homePose = choice.pose
-      if (tintLayer) {
-        tintLayer.style.setProperty('--home-animal-tint', choice.tint)
-        tintLayer.style.setProperty('--home-animal-mask', `url("${animalUrl}")`)
-      }
-      animalReady = new Promise((resolve) => {
-        animal.addEventListener('load', () => resolve(true), { once: true })
-        animal.addEventListener('error', () => resolve(false), { once: true })
-      })
-      animal.src = animalUrl
-    }
-    try {
-      await drawLayerStack(canvas, {
-        characterTint: choice.tint,
-        layers: { basePath: 'generic-layers', home: choice.layers.slice(0, 2) },
-      }, 'home')
-      canvas.dataset.layerReady = 'false'
-      if (!await animalReady) throw new Error('동물 이미지를 불러오지 못했습니다.')
-      canvas.dataset.layerReady = 'true'
-    } catch (error) {
-      const context = canvas.getContext('2d')
-      const gradient = context.createLinearGradient(0, 0, 0, canvas.height)
-      gradient.addColorStop(0, '#dfe8ff')
-      gradient.addColorStop(1, '#f5e9df')
-      context.fillStyle = gradient
-      context.fillRect(0, 0, canvas.width, canvas.height)
-      context.fillStyle = 'rgba(255, 255, 255, 0.74)'
-      context.beginPath()
-      context.arc(canvas.width * 0.5, canvas.height * 0.42, canvas.width * 0.22, 0, Math.PI * 2)
-      context.fill()
-      card?.setAttribute('aria-label', '행운 배경화면을 불러오지 못했습니다')
-      if (animal) animal.hidden = true
-      if (motionLayer) motionLayer.hidden = true
-      canvas.dataset.layerReady = 'error'
-      console.error(error)
-    }
-  }))
+function setupHomeGallery() {
+  const cards = [...document.querySelectorAll('.sai .print')]
+  const backgrounds = document.querySelectorAll('.sai .wash')
+  let active = 1
+  const show = index => {
+    active = (index + cards.length) % cards.length
+    cards.forEach((card, i) => {
+      card.className = 'print ' + ['front', 'right', 'left'][(i - active + cards.length) % cards.length]
+      backgrounds[i].classList.toggle('on', active === i)
+    })
+    document.querySelector('#caption').textContent = `사주 카드　0${(active + 2) % 3 + 1} / 03`
+  }
+  cards.forEach((card, i) => card.addEventListener('click', () => show(i === active ? i + 1 : i)))
+  document.querySelector('#next').addEventListener('click', () => show(active + 1))
+  document.querySelector('#prev').addEventListener('click', () => show(active - 1))
 }
 
 async function setupLayeredCanvases(data) {
@@ -675,7 +607,7 @@ function setupSlideNavigation() {
     next.disabled = activeSlideIndex === slides.length - 1
   }
   const scrollToSlide = (slide) => {
-    const headerBottom = document.querySelector('.topbar')?.getBoundingClientRect().bottom || 0
+    const headerBottom = document.querySelector('.topbar')?.offsetHeight || 0
     const top = slide.getBoundingClientRect().top + window.scrollY - headerBottom - 11
     window.scrollTo({ top, behavior: 'instant' })
   }
@@ -693,7 +625,8 @@ function setupSlideNavigation() {
     if (scrollFrame) return
     scrollFrame = window.requestAnimationFrame(() => {
       scrollFrame = 0
-      const headerBottom = document.querySelector('.topbar')?.getBoundingClientRect().bottom || 0
+      const headerBottom = document.querySelector('.topbar')?.offsetHeight || 0
+      navigation.hidden = result.getBoundingClientRect().top > innerHeight / 2
       let nearestIndex = activeSlideIndex
       let nearestDistance = Number.POSITIVE_INFINITY
       slides.forEach((slide, index) => {
@@ -805,6 +738,7 @@ function renderResult(data, timeUnknown) {
         <div><dt>계산 라이브러리</dt><dd>lunar-javascript 1.7.7</dd></div>
       </dl>
     </div>`
+  document.querySelector('.topbar').hidden = false
   result.hidden = false
   setupLuckExplorer(data)
   setupWallpaper(data)
@@ -825,9 +759,17 @@ form.addEventListener('submit', event => {
   }
   const values = new FormData(form)
   try {
+    const [year, month, day] = birth.value.split('. ').map(Number)
+    const maxDay = values.get('calendar') === 'lunar' ? 30 : new Date(year, month, 0).getDate()
+    if (!birth.validity.valid || year < 1900 || year > 2100 || month < 1 || month > 12 || day < 1 || day > maxDay) {
+      throw new Error('생년월일을 8자리로 확인해 주세요. (1900~2100년)')
+    }
+    if (!unknownTime.checked && (!form.hour.validity.valid || !form.minute.validity.valid || Number(form.hour.value) > 23 || Number(form.minute.value) > 59)) {
+      throw new Error('시(00~23)와 분(00~59)을 확인해 주세요.')
+    }
     const data = calculateSaju({
       calendar: values.get('calendar'), gender: values.get('gender'),
-      year: Number(values.get('year')), month: Number(values.get('month')), day: Number(values.get('day')),
+      year, month, day,
       hour: unknownTime.checked ? 12 : Number(values.get('hour')),
       minute: unknownTime.checked ? 0 : Number(values.get('minute')),
       isLeapMonth: values.get('isLeapMonth') === 'on',

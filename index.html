@@ -4,89 +4,65 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="description" content="사주 흐름을 읽고 나에게 맞는 행운 배경화면을 무료로 저장하는 웹앱" />
-  <meta name="theme-color" content="#f7f6f2" />
+  <meta name="theme-color" content="#ffffff" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="사이" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" />
-  <title>사이 — 나만의 대박 배경화면</title>
+  <title>사이 — 나의 사주와 행운 배경화면</title>
   <link rel="stylesheet" href="/src/styles.css" />
+  <link rel="stylesheet" href="/src/landing.css" />
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="#top" aria-label="사이 처음으로"><span>사이</span><small>사주 맞춤 배경화면</small></a>
-    <nav aria-label="주요 메뉴">
-      <a href="#reading">배경화면 받기</a>
-    </nav>
-  </header>
-
   <main id="top">
-    <section class="intro" aria-labelledby="main-title">
-      <div class="intro-copy">
-        <p class="eyebrow">MY LUCK WALLPAPER</p>
-        <h1 id="main-title">휴대폰에 저장해 두는<br><em>나만의 대박 배경화면</em></h1>
-        <p class="lede">내 사주에 필요한 기운을 담아, 매일 볼 수 있는 배경화면으로 만들어 드립니다.</p>
-        <a class="intro-cta" href="#reading">무료 배경화면 받기 <span aria-hidden="true">↓</span></a>
-      </div>
-      <div class="intro-gallery" aria-label="랜덤으로 조합한 귀여운 사주 배경화면 예시">
-        <div class="home-wallpaper-card" data-home-card role="img">
-          <canvas width="1536" height="2752" data-home-wallpaper data-layer-ready="false" aria-hidden="true"></canvas>
-          <div class="home-animal-layer" data-home-animal-motion aria-hidden="true"><img data-home-animal alt="" /><span data-home-animal-tint></span></div>
-        </div>
-        <div class="home-wallpaper-card" data-home-card role="img">
-          <canvas width="1536" height="2752" data-home-wallpaper data-layer-ready="false" aria-hidden="true"></canvas>
-          <div class="home-animal-layer" data-home-animal-motion aria-hidden="true"><img data-home-animal alt="" /><span data-home-animal-tint></span></div>
-        </div>
-        <div class="home-wallpaper-card" data-home-card role="img">
-          <canvas width="1536" height="2752" data-home-wallpaper data-layer-ready="false" aria-hidden="true"></canvas>
-          <div class="home-animal-layer" data-home-animal-motion aria-hidden="true"><img data-home-animal alt="" /><span data-home-animal-tint></span></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="calculator" id="reading" aria-labelledby="form-title">
-      <div class="section-index" aria-hidden="true">01</div>
-      <div class="section-body">
-        <div class="section-heading">
-          <p>30초면 충분해요</p>
-          <h2 id="form-title">태어난 때를 알려주세요</h2>
-          <span>입력값은 이 브라우저 안에서만 계산하며 서버로 보내지 않습니다.</span>
-        </div>
-        <form id="birth-form" novalidate>
-          <fieldset class="segmented">
-            <legend>달력 종류</legend>
-            <label><input type="radio" name="calendar" value="solar" checked><span>양력</span></label>
-            <label><input type="radio" name="calendar" value="lunar"><span>음력</span></label>
-          </fieldset>
-
-          <div class="date-grid">
-            <label><span>태어난 해</span><input id="year" name="year" type="number" inputmode="numeric" min="1900" max="2100" value="1990" required><b>년</b></label>
-            <label><span>태어난 달</span><select id="month" name="month" aria-label="태어난 달"></select><b>월</b></label>
-            <label><span>태어난 날</span><select id="day" name="day" aria-label="태어난 날"></select><b>일</b></label>
-            <label><span>태어난 시</span><select id="hour" name="hour" aria-label="태어난 시"></select><b>시</b></label>
-            <label><span>태어난 분</span><select id="minute" name="minute" aria-label="태어난 분"></select><b>분</b></label>
-          </div>
-
-          <div class="inline-options">
-            <label id="leap-option" hidden><input type="checkbox" name="isLeapMonth"> 윤달</label>
-            <label><input type="checkbox" id="unknown-time"> 태어난 시간을 모름</label>
-          </div>
-
-          <fieldset class="gender-field">
-            <legend>성별 <small>대운 순행·역행 계산에 사용</small></legend>
-            <label><input type="radio" name="gender" value="female" checked><span>여성</span></label>
-            <label><input type="radio" name="gender" value="male"><span>남성</span></label>
-          </fieldset>
-
-          <label class="consent"><input id="consent" type="checkbox" checked aria-label="개인정보 처리 안내에 동의"><span>입력값은 서버로 전송하거나 저장하지 않습니다. 이 브라우저 안에서 계산하는 것에 동의합니다.</span></label>
-          <div id="form-error" class="form-error" role="alert" aria-live="polite"></div>
-          <button class="primary" type="submit">내 대박 배경화면 받기 <span aria-hidden="true">→</span></button>
-        </form>
-      </div>
-    </section>
-
+    <div class="sai"><aside aria-label="사주 카드 예시">
+      <img class="wash" alt="" src="/src/season/bg0.jpg">
+      <img class="wash on" alt="" src="/src/season/bg1.jpg">
+      <img class="wash" alt="" src="/src/season/bg2.jpg">
+      <header>sai<i>.</i></header>
+      <div class="deck">
+<button class="print left">
+      <img alt="단풍이 날리는 들판의 호랑이" src="/src/season/card0.jpg"><span><small>AUTUMN</small>가을 호랑이</span></button>
+<button class="print front">
+      <img alt="설원에서 앞발을 든 푸른 개" src="/src/season/card1.jpg"><span><small>WINTER</small>겨울의 푸른 개</span></button>
+<button class="print right">
+      <img alt="꽃이 핀 언덕을 뛰는 토끼" src="/src/season/card2.jpg"><span><small>SPRING</small>봄날의 토끼</span></button></div>
+<nav>
+      <button id="prev" aria-label="이전 그림">←</button>
+      <div id="caption" aria-live="polite">사주 카드 　01 / 03</div>
+      <button id="next" aria-label="다음 그림">→</button></nav></aside>
+<section id="reading">
+      <form id="birth-form" novalidate autocomplete="off">
+      <h1>내 사주에<br> 어떤 동물이 살까?</h1>
+      <p>태어난 날과 시간으로 나의 동물과 성향을 알아보세요.</p>
+      <div class="fields">
+<div>
+      <div class="row">
+      <label for="birth" style="color:inherit;font:inherit">생년월일</label>
+      <label id="leap-option" hidden><input id="leapInput" name="isLeapMonth" type="checkbox">윤달</label></div>
+      <div class="line date">
+      <div class="box"><input id="birth" required inputmode="numeric" placeholder="YYYY. MM. DD" maxlength="12" pattern="[0-9]{4}\. [0-9]{2}\. [0-9]{2}"></div>
+      <select id="cal" name="calendar" aria-label="달력"><option value="solar">양력</option><option value="lunar">음력</option></select></div></div>
+<div>
+      <div class="row">태어난 시간<label><input id="unknown-time" type="checkbox">시간 모름</label></div>
+      <div class="line">
+      <label class="box"><input required id="hour" name="hour" aria-label="태어난 시" inputmode="numeric" placeholder="00–23" maxlength="2" pattern="[0-9]{1,2}">시</label>
+      <label class="box"><input required id="minute" name="minute" aria-label="태어난 분" inputmode="numeric" placeholder="00–59" maxlength="2" pattern="[0-9]{1,2}">분</label></div></div>
+<div>
+      <div class="row">성별</div>
+      <div class="choice" role="radiogroup" aria-label="성별">
+      <label><input type="radio" name="gender" value="female" required checked><span>여성</span></label>
+      <label><input type="radio" name="gender" value="male"><span>남성</span></label></div></div></div>
+      <p id="form-error" role="alert"></p>
+      <button class="cta">내 사주 보기 <b aria-hidden="true">→</b></button>
+      <label class="note"><input id="consent" type="checkbox" checked aria-label="개인정보 처리 안내에 동의"> 입력 정보는 저장 없이 이 기기에서만 계산합니다.</label></form></section>
+    </div>
+    <header class="topbar" hidden>
+      <a class="brand" href="#top" aria-label="사이 처음으로"><span>sai.</span></a>
+      <a href="#reading">다시 입력하기</a>
+    </header>
     <section id="result" class="result" hidden aria-live="polite"></section>
 
   </main>

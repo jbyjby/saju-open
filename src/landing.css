@@ -1,0 +1,100 @@
+.sai * { box-sizing:border-box }
+.sai { margin:0; color:#182338; font:15px/1.55 'Pretendard','Apple SD Gothic Neo','Noto Sans CJK KR',sans-serif; letter-spacing:-.035em }
+.sai { display:grid; grid-template-columns:55% 45%; min-height:100svh }
+.sai button, .sai input, .sai select { font:inherit; letter-spacing:inherit; color:inherit; min-width:0; border:0; background:none; padding:0 }
+.sai button, .sai select, .sai label { cursor:pointer }
+.sai button { min-height:44px }
+.sai button:focus-visible, .sai input:focus-visible, .sai select:focus-visible { outline:2px solid #5779bc; outline-offset:2px }
+.sai aside { margin:16px 0 16px 16px; position:relative; border-radius:24px; overflow:hidden; display:grid; place-items:center; background:#e6eaf6; isolation:isolate }
+.sai .wash { position:absolute; inset:0; width:100%; height:100%; z-index:-1; opacity:0; transition:opacity .6s }
+.sai .wash.on { opacity:1 }
+.sai header { position:absolute; left:5%; top:4%; font:bold 36px/.9 Arial; letter-spacing:-.09em }
+.sai header i { color:#5574af; font-style:normal }
+.sai .deck { position:relative; width:min(22vw,35svh); aspect-ratio: .59; transform:translateY(-3%) }
+.sai .print { position:absolute; inset:0; border-radius:6%; box-shadow:0 21px 38px -14px #29375646,0 2px 6px #29375612; overflow:hidden; transition:transform .72s cubic-bezier(.21,.78,.2,1); transform:translate(var(--x),8%) rotate(var(--r)) scale(.87); background:white; border:3px solid white }
+.sai .print img { display:block; width:100%; height:100%; object-fit:cover }
+.sai .left { --x:-67%; --r:-13deg }
+.sai .right { --x:67%; --r:13deg }
+.sai .front { transform:translate(0,-3%); z-index:2 }
+.sai .print:hover { translate:0 -5px }
+.sai .print { transition:transform .72s cubic-bezier(.21,.78,.2,1),translate .45s }
+.sai .print span { position:absolute; top:9%; left:0; width:100%; font-weight:700; font-size:clamp(15px,1.4vw,24px); letter-spacing:-.055em; color:#243050 }
+.sai .print small { display:block; font:11px/2 Arial; letter-spacing:.23em; margin-bottom:3px }
+.sai .print:not(.front) span { opacity:0 }
+.sai nav { position:absolute; bottom:7%; display:flex; align-items:center; gap:24px }
+.sai nav button { width:44px; border:1px solid #2338523b; border-radius:50%; font:21px Arial }
+.sai nav button:hover { background:#ffffffa8 }
+.sai #caption { font-size:14px; text-align:center; font-weight:500; min-width:116px }
+.sai section { display:grid; place-items:center; padding:42px 0 }
+.sai form { width:min(75%,416px) }
+.sai h1 { margin:0; font-size:clamp(39px,3.4vw,54px); line-height:1.23; letter-spacing:-.071em; font-weight:700 }
+.sai p { color:#637088; margin:14px 0 0; word-break:keep-all }
+.sai .fields { margin-top:clamp(31px,5vh,58px); display:grid; gap:24px }
+.sai .row { display:flex; align-items:center; justify-content:space-between; font-size:14px; font-weight:600; margin-bottom:9px }
+.sai .row label { display:flex; align-items:center; gap:6px; font-weight:400; color:#58657b; font-size:13px }
+.sai input[type=checkbox] { width:16px; height:16px; margin:0; accent-color:#21385b }
+.sai .line, .sai .choice { display:flex; gap:10px }
+.sai .box, .sai .choice span { display:flex; align-items:center; justify-content:center; border:1px solid #dbe0e8; border-radius:11px; height:52px; flex:1; font-size:16px; font-weight:500 }
+.sai .box { padding:0 16px; gap:6px }
+.sai .date .box { flex:2 }
+.sai .date select { flex:1; border:1px solid #dbe0e8; border-radius:11px; padding:0 14px; cursor:pointer }
+.sai .box:focus-within { border-color:#5779bc }
+.sai .box input { width:100%; outline:none; font:500 17px Arial; letter-spacing:.045em }
+.sai input::placeholder { color:#8994a6 }
+.sai .box:has(:disabled) { background:#f3f5f8; color:#98a0ae }
+.sai .choice label { flex:1; position:relative }
+.sai .choice input { position:absolute; opacity:0 }
+.sai .choice input:checked+span { background:#f0f5ff; border-color:#6685c2; color:#294e91; font-weight:600 }
+.sai .choice input:focus-visible+span { outline:2px solid }
+.sai .choice input:checked+span:before { content:'✓'; margin-right:8px }
+.sai .cta { margin-top:34px; width:100%; height:58px; background:#182b4b; color:white; border-radius:12px; font-size:17px; font-weight:600 }
+.sai .cta:hover { background:#294974 }
+.sai .cta b { margin-left:12px; font:21px Arial }
+.sai .note { font-size:13px; text-align:center; margin-top:15px; color:#69758a }
+.sai #form-error { color:#a13626 }
+.sai #form-error:empty, .sai [hidden] { display:none }
+
+@media(max-width:960px) { .sai { grid-template-columns:50% 50% }
+.sai form { width:84% }
+.sai .deck { width:19vw }
+ }
+@media(max-width:760px) { .sai { display:block }
+.sai aside { height:clamp(248px,34svh,340px); margin:8px; border-radius:18px }
+.sai .deck { width:min(32vw,16svh,160px); transform:translateY(-6%) }
+.sai header { font-size:25px; top:16px; left:16px }
+.sai nav { bottom:0; gap:10px }
+.sai nav button { border:0; font-size:18px }
+.sai #caption { font-size:12px; min-width:96px }
+.sai .print { border-width:1.5px }
+.sai .print span { font-size:12px; top:8% }
+.sai .print small { font-size:8px; margin:0 }
+.sai section { padding:20px 21px }
+.sai form { width:min(100%,420px) }
+.sai h1 { font-size:30px }
+.sai h1 br { display:none }
+.sai p { font-size:14px; margin-top:6px }
+.sai .fields { margin-top:22px; gap:15px }
+.sai .row { margin-bottom:6px }
+.sai .box, .sai .choice span { height:46px }
+.sai .cta { margin-top:21px; height:52px }
+.sai .note { font-size:12px; margin-top:10px }
+ }
+@media(prefers-reduced-motion:reduce) { .sai * { transition:none!important }
+ }
+.sai .row label[hidden] { display:none }
+@media(min-width:761px) { .sai .deck { width:min(19vw,34svh) }
+ }
+@media(max-width:760px) { .sai .deck { width:min(31vw,15svh,154px) }
+ }
+.sai .print { border-radius:20px }
+@media(max-width:760px) { .sai .print { border-radius:10px }
+ }
+.sai { background: white; font-family: var(--font); }
+.sai .note { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.sai .choice input { inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.sai .print:focus-visible { outline-offset: -5px; }
+.sai .box { min-width: 0; }
+.sai .date select { min-width: 85px; }
+.sai #form-error { font-size: 14px; }
+.topbar[hidden], .result-slide-nav[hidden] { display: none; }
+@media (max-width:760px) { .sai { padding-top: 1px; } }
